@@ -11,7 +11,18 @@
   # Required by ZFS; any stable 8-hex-digit value.
   networking.hostId = "2e37df79";
 
-  networking.firewall.allowedTCPPorts = [ 8080 ];
+  networking.firewall.allowedTCPPorts = [ 8080 9696 ];
+
+  # mDNS: reach the box as homelab.local on the LAN
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    publish = {
+      enable = true;
+      addresses = true;
+      workstation = true;
+    };
+  };
 
   # Media files are owned by uid/gid 1000; keep them matching.
   users.users.johnmaguire.uid = 1000;
@@ -82,6 +93,27 @@
   # No sshd here: log in with Tailscale SSH (`sudo tailscale up --ssh` once).
   services.openssh.enable = lib.mkForce false;
   services.tailscale.enable = true;
+
+  # Radarr/Sonarr are tailnet-only, served as Tailscale Services (svc:radarr,
+  # svc:sonarr defined in the admin console; the node must be tagged to host
+  # them, and the services' hosts set to that tag). tailscaled persists this
+  # serve config; the unit just re-asserts it declaratively. Fails until the
+  # node is tagged in the admin console.
+  systemd.services.tailscale-serve-media = {
+    wantedBy = [ "multi-user.target" ];
+    requires = [ "tailscaled.service" ];
+    after = [ "tailscaled.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = toString (
+        pkgs.writeShellScript "tailscale-serve-media" ''
+          ${pkgs.tailscale}/bin/tailscale serve --service svc:radarr http://localhost:7878
+          ${pkgs.tailscale}/bin/tailscale serve --service svc:sonarr http://localhost:8989
+        ''
+      );
+    };
+  };
 
   # Phone access: the login server maps the Tailscale identity to a Rex server
   # running as johnmaguire. The shared server (services.rex.enable) runs

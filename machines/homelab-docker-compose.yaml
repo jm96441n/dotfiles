@@ -8,7 +8,7 @@ services:
       - PGID=1000
       - TZ=America/New_York
     volumes:
-      - /home/johnmaguire/hdd/media/config/qbittorrent:/config
+      - /home/johnmaguire/media/config/qbittorrent:/config
       - /home/johnmaguire/hdd/media:/mystuff
     # Use Gluetun's network stack
     network_mode: host
@@ -24,7 +24,7 @@ services:
     image: golift/unpackerr
     container_name: unpackerr
     volumes:
-      - /home/johnmaguire/hdd/media/config/unpackerr:/config
+      - /home/johnmaguire/media/config/unpackerr:/config
       - /home/johnmaguire/hdd/media:/mystuff
     restart: always
     user: 1000:1000
@@ -47,7 +47,7 @@ services:
       - PGID=1000
       - TZ=America/New_York
     volumes:
-      - /home/johnmaguire/hdd/media/config/prowlarr:/config
+      - /home/johnmaguire/media/config/prowlarr:/config
       - /etc/localtime:/etc/localtime:ro # Mount host timezone
     ports:
       - "9696:9696"
@@ -64,7 +64,7 @@ services:
       - PGID=1000
       - TZ=America/New_York
     volumes:
-      - /home/johnmaguire/hdd/media/config/radarr:/config
+      - /home/johnmaguire/media/config/radarr:/config
       - /home/johnmaguire/hdd/media:/mystuff
     ports:
       - "7878:7878"
@@ -84,7 +84,7 @@ services:
       - PGID=1000
       - TZ=America/New_York
     volumes:
-      - /home/johnmaguire/hdd/media/config/sonarr:/config
+      - /home/johnmaguire/media/config/sonarr:/config
       - /home/johnmaguire/hdd/media/:/mystuff
     ports:
       - "8989:8989"
@@ -106,8 +106,8 @@ services:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=all
     volumes:
-      - /home/johnmaguire/hdd/media/config/jellyfin:/config
-      - /home/johnmaguire/hdd/media/cache/jellyfin:/cache
+      - /home/johnmaguire/media/config/jellyfin:/config
+      - /home/johnmaguire/media/cache/jellyfin:/cache
       - /home/johnmaguire/hdd/media:/data
     network_mode: host
     restart: unless-stopped
@@ -157,7 +157,7 @@ services:
       - CWA_PORT_OVERRIDE=8083
     volumes:
       # CW users migrating should stop their existing CW instance, make a copy of the config folder, and bind that here to carry over all of their user settings ect.
-      - /home/johnmaguire/hdd/media/config/cwa:/config
+      - /home/johnmaguire/media/config/cwa:/config
       # This is an ingest dir, NOT a library one. Anything added here will be automatically added to your library according to the settings you have configured in CWA Settings page. All files placed here are REMOVED AFTER PROCESSING
       - /home/johnmaguire/hdd/media/downloads/books:/cwa-book-ingest
       # If you don't have an existing library, CWA will automatically create one at the bind provided here
@@ -184,7 +184,7 @@ services:
     restart: unless-stopped
     volumes:
       - /home/johnmaguire/hdd/media/downloads/books:/cwa-book-ingest # Book destination directory
-      - /home/johnmaguire/hdd/media/config/shelfmark:/config # App configuration
+      - /home/johnmaguire/media/config/shelfmark:/config # App configuration
       # Download client mount - path must match your torrent/usenet client's volume exactly
       # - /path/to/downloads:/path/to/downloads
 # Custom network for inter-container communication
