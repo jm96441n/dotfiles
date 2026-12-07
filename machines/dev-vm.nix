@@ -6,10 +6,8 @@
 
   networking.hostName = "dev";
 
-  virtualisation.vmware.guest = {
-    enable = true;
-    headless = true;
-  };
+  # UTM/QEMU guest agent: lets UTM report the VM's IP, clean shutdowns.
+  services.qemuGuest.enable = true;
 
   # Headless: Rex for Mac connects over ssh://johnmaguire@dev
   services.rex.enable = true;

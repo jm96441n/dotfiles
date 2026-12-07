@@ -109,7 +109,7 @@
         ];
       };
 
-      # VMware Fusion VM on Apple Silicon Macs
+      # UTM VM on Apple Silicon Macs
       nixosConfigurations.dev-vm = mkNixos "aarch64-linux" {
         imports = [ ./machines/dev-vm.nix ];
       };

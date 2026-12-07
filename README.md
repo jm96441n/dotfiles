@@ -9,7 +9,7 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 | `install.sh`                                | Bootstrap: dnf packages, Nix, Home Manager, mise                                                                                                    |
 | `install/`                                  | `packages.sh` (dnf repos/packages, Docker, NVIDIA), SSH key + GitHub key helpers                                                                    |
 | `flake.nix`, `Makefile`                     | NixOS machines + Home Manager; `make switch` etc.                                                                                                   |
-| `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` (VMware on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `work-mac.nix` (macOS, nix-darwin) |
+| `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` (UTM on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `work-mac.nix` (macOS, nix-darwin) |
 | `secrets/`, `.sops.yaml`                    | sops-encrypted secrets (age); edit with `sops secrets/homelab.yaml`                                                                                 |
 | `home/`                                     | Home Manager: `default.nix` (packages), `programs/` (zsh, git, starship, bat, mako, ssh-agent)                                                      |
 | `.config/`                                  | App configs: sway, waybar, wofi, kanshi, ghostty, kitty, tmux, nvim, helix, jj, k9s, ranger, mise                                                   |
@@ -121,6 +121,31 @@ Notes:
 - Casks (`machines/work-mac.nix`) are managed with `onActivation.cleanup = "zap"` — any Homebrew cask not listed there gets **uninstalled** on switch.
 - Ghostty and OmniWM configs are read-only symlinks; edit the files in this repo, not in-app.
 - Caps Lock is remapped to Control; key repeat matches sway (delay 200ms, rate 25).
+
+## Install: dev-vm (UTM on the Mac, NixOS)
+
+Headless NixOS VM where dev work happens; Rex on the Mac connects to it over SSH.
+
+1. Create a UTM VM (Virtualize → Linux, aarch64 ISO) and run the graphical NixOS installer. User `johnmaguire`, any password.
+2. Before switching, add your Mac's SSH public key to `shared.nix` — sshd is key-only (`PasswordAuthentication = false`):
+   ```nix
+   users.users.johnmaguire.openssh.authorizedKeys.keys = [ "ssh-ed25519 ..." ];
+   ```
+3. Reboot into the VM, then:
+   ```sh
+   nix-shell -p git gnumake
+   git clone https://github.com/jm96441n/dotfiles.git ~/.dotfiles
+   cd ~/.dotfiles && make bootstrap HOST=dev-vm
+   ```
+   `bootstrap` regenerates `machines/dev-vm-hardware.nix` (the committed one is a placeholder) — commit the new file.
+4. On the Mac, point SSH at the VM's IP (shown in UTM's details pane thanks to qemu-guest-agent, or `ip a` in the VM):
+   ```
+   # ~/.ssh/config
+   Host dev
+     HostName <vm-ip>
+   ```
+   UTM's shared-network IPs can change on reboot; update this when they do.
+5. Verify: `ssh dev` from the Mac, then use Rex against `ssh://johnmaguire@dev`.
 
 ## Install: work laptop (Fedora, home-manager only)
 
