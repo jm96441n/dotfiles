@@ -11,7 +11,8 @@ switch:
 bootstrap:
 	cp /etc/nixos/hardware-configuration.nix machines/$(HOST)-hardware.nix
 	git add machines/$(HOST)-hardware.nix
-	sudo nixos-rebuild switch --flake $(FLAKE)#$(HOST)
+	# extra-experimental-features: fresh installs have nix-command/flakes off until shared.nix lands
+	sudo nixos-rebuild switch --flake $(FLAKE)#$(HOST) --extra-experimental-features 'nix-command flakes'
 
 # Non-NixOS Linux (home-manager only).
 home:

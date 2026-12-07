@@ -126,7 +126,14 @@ Notes:
 
 Headless NixOS VM where dev work happens; Rex on the Mac connects to it over SSH.
 
-1. Create a UTM VM (Virtualize → Linux, aarch64 ISO) and run the graphical NixOS installer. User `johnmaguire`, any password.
+1. Create a UTM VM (Virtualize → Linux, aarch64 ISO). Either NixOS ISO works:
+   - **Graphical**: run the installer. User `johnmaguire`, any password.
+   - **Minimal** (better fit for a headless VM): boot to the console, partition (512M EFI labeled `boot`, rest ext4 labeled `nixos`), mount under `/mnt`, then:
+     ```sh
+     nixos-generate-config --root /mnt
+     # in /mnt/etc/nixos/configuration.nix: add user johnmaguire with a password
+     nixos-install
+     ```
 2. Before switching, add your Mac's SSH public key to `shared.nix` — sshd is key-only (`PasswordAuthentication = false`):
    ```nix
    users.users.johnmaguire.openssh.authorizedKeys.keys = [ "ssh-ed25519 ..." ];
