@@ -4,6 +4,11 @@
   pkgs,
   ...
 }:
+let
+  compose = "${pkgs.docker}/bin/docker compose -p johnmaguire -f ${./homelab-docker-compose.yaml} --env-file ${
+    config.sops.templates."media-stack.env".path
+  }";
+in
 {
   imports = [ ./homelab-hardware.nix ];
 
@@ -11,7 +16,10 @@
   # Required by ZFS; any stable 8-hex-digit value.
   networking.hostId = "2e37df79";
 
-  networking.firewall.allowedTCPPorts = [ 8080 9696 ];
+  # 6881: qBittorrent peer port — without it the client is unconnectable and
+  # can't seed (HnR risk on private trackers). Router must forward it too.
+  networking.firewall.allowedTCPPorts = [ 8080 9696 6881 ];
+  networking.firewall.allowedUDPPorts = [ 6881 ];
 
   # mDNS: reach the box as homelab.local on the LAN
   services.avahi = {
@@ -64,31 +72,47 @@
 
   # Media stack: docker compose, managed by systemd. A changed compose file
   # triggers `up -d` on rebuild so only changed containers get recreated.
-  systemd.services.media-stack =
-    let
-      compose = "${pkgs.docker}/bin/docker compose -p johnmaguire -f ${./homelab-docker-compose.yaml} --env-file ${
-        config.sops.templates."media-stack.env".path
-      }";
-    in
-    {
-      wantedBy = [ "multi-user.target" ];
-      requires = [ "docker.service" ];
-      after = [
-        "docker.service"
-        "network-online.target"
-        "zfs-mount.service"
-      ];
-      wants = [ "network-online.target" ];
-      unitConfig.RequiresMountsFor = "/home/johnmaguire/hdd/media";
-      reloadIfChanged = true;
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        ExecStart = "${compose} up -d --remove-orphans";
-        ExecReload = "${compose} up -d --remove-orphans";
-        ExecStop = "${compose} down";
-      };
+  systemd.services.media-stack = {
+    wantedBy = [ "multi-user.target" ];
+    requires = [ "docker.service" ];
+    after = [
+      "docker.service"
+      "network-online.target"
+      "zfs-mount.service"
+    ];
+    wants = [ "network-online.target" ];
+    unitConfig.RequiresMountsFor = "/home/johnmaguire/hdd/media";
+    reloadIfChanged = true;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${compose} up -d --remove-orphans";
+      ExecReload = "${compose} up -d --remove-orphans";
+      ExecStop = "${compose} down";
     };
+  };
+
+  # Weekly image updates (replaces watchtower). Reload runs `up -d`, which
+  # recreates only containers whose image changed, and fails if the stack is
+  # stopped rather than starting it. Prune removes only untagged images.
+  systemd.services.media-stack-update = {
+    after = [ "media-stack.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = [
+        "${compose} pull"
+        "${config.systemd.package}/bin/systemctl reload media-stack.service"
+        "${pkgs.docker}/bin/docker image prune -f"
+      ];
+    };
+  };
+  systemd.timers.media-stack-update = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "Mon 12:30";
+      Persistent = true; # catch up after boot if the box was off
+    };
+  };
 
   # No sshd here: log in with Tailscale SSH (`sudo tailscale up --ssh` once).
   services.openssh.enable = lib.mkForce false;
@@ -106,6 +130,8 @@
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      # tailscaled reports started before it is connected; serve fails until then.
+      ExecStartPre = "${pkgs.tailscale}/bin/tailscale wait";
       ExecStart = toString (
         pkgs.writeShellScript "tailscale-serve-media" ''
           ${pkgs.tailscale}/bin/tailscale serve --service svc:radarr http://localhost:7878

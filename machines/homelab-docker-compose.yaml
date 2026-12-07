@@ -121,17 +121,6 @@ services:
                 - nvidia.com/gpu=all
               capabilities: [gpu]
 
-  watchtower:
-    container_name: watchtower
-    restart: always
-    environment:
-      WATCHTOWER_SCHEDULE: 0 30 12 * * 1
-      TZ: Europe/Brussels
-      WATCHTOWER_CLEANUP: "true"
-      WATCHTOWER_DEBUG: "true"
-    image: containrrr/watchtower
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
   dozzle:
     image: amir20/dozzle:latest
     volumes:
