@@ -128,12 +128,25 @@ Headless NixOS VM where dev work happens; Rex on the Mac connects to it over SSH
 
 1. Create a UTM VM (Virtualize → Linux, aarch64 ISO). Either NixOS ISO works:
    - **Graphical**: run the installer. User `johnmaguire`, any password.
-   - **Minimal** (better fit for a headless VM): boot to the console, partition (512M EFI labeled `boot`, rest ext4 labeled `nixos`), mount under `/mnt`, then:
+   - **Minimal** (better fit for a headless VM): boot to the console, partition and install:
      ```sh
+     lsblk # confirm the disk; UTM's virtio disk is usually /dev/vda
+     sudo parted /dev/vda -- mklabel gpt
+     sudo parted /dev/vda -- mkpart ESP fat32 1MiB 512MiB
+     sudo parted /dev/vda -- set 1 esp on
+     sudo parted /dev/vda -- mkpart primary ext4 512MiB 100%
+     sudo mkfs.vfat -F 32 -n boot /dev/vda1
+     sudo mkfs.ext4 -L nixos /dev/vda2
+
+     sudo mount /dev/disk/by-label/nixos /mnt
+     sudo mkdir -p /mnt/boot
+     sudo mount /dev/disk/by-label/boot /mnt/boot
+
      nixos-generate-config --root /mnt
      # in /mnt/etc/nixos/configuration.nix: add user johnmaguire with a password
      nixos-install
      ```
+     The `nixos`/`boot` labels match the committed `dev-vm-hardware.nix`, so the flake evaluates before `make bootstrap` regenerates it.
 2. Before switching, add your Mac's SSH public key to `shared.nix` — sshd is key-only (`PasswordAuthentication = false`):
    ```nix
    users.users.johnmaguire.openssh.authorizedKeys.keys = [ "ssh-ed25519 ..." ];
