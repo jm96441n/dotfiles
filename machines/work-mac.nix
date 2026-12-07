@@ -2,6 +2,12 @@
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
 
+  # Matches shared.nix; darwin config doesn't import it.
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
   system.primaryUser = "johnmaguire";
   users.users.johnmaguire.home = "/Users/johnmaguire";
 

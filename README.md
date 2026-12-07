@@ -9,7 +9,7 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 | `install.sh`                                | Bootstrap: dnf packages, Nix, Home Manager, mise                                                                                                    |
 | `install/`                                  | `packages.sh` (dnf repos/packages, Docker, NVIDIA), SSH key + GitHub key helpers                                                                    |
 | `flake.nix`, `Makefile`                     | NixOS machines + Home Manager; `make switch` etc.                                                                                                   |
-| `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` (VMware on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server) |
+| `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` (VMware on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `work-mac.nix` (macOS, nix-darwin) |
 | `secrets/`, `.sops.yaml`                    | sops-encrypted secrets (age); edit with `sops secrets/homelab.yaml`                                                                                 |
 | `home/`                                     | Home Manager: `default.nix` (packages), `programs/` (zsh, git, starship, bat, mako, ssh-agent)                                                      |
 | `.config/`                                  | App configs: sway, waybar, wofi, kanshi, ghostty, kitty, tmux, nvim, helix, jj, k9s, ranger, mise                                                   |
@@ -102,6 +102,25 @@ home        home-manager switch (non-NixOS)
 update      nix flake update
 clean       garbage-collect nix, prune mise
 ```
+
+## Install: work Mac (macOS, nix-darwin)
+
+GUI apps only — dev work happens in `dev-vm` via Rex.
+
+1. Install [Homebrew](https://brew.sh), then [Nix](https://nixos.org/download) (multi-user).
+2. Clone and bootstrap:
+   ```sh
+   git clone https://github.com/jm96441n/dotfiles.git ~/.dotfiles
+   cd ~/.dotfiles
+   nix run nix-darwin#darwin-rebuild -- switch --flake .#work-mac
+   ```
+3. Day to day: `darwin-rebuild switch --flake ~/.dotfiles#work-mac`.
+
+Notes:
+
+- Casks (`machines/work-mac.nix`) are managed with `onActivation.cleanup = "zap"` — any Homebrew cask not listed there gets **uninstalled** on switch.
+- Ghostty and OmniWM configs are read-only symlinks; edit the files in this repo, not in-app.
+- Caps Lock is remapped to Control; key repeat matches sway (delay 200ms, rate 25).
 
 ## Install: work laptop (Fedora, home-manager only)
 
