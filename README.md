@@ -147,7 +147,7 @@ Headless NixOS VM where dev work happens; Rex on the Mac connects to it over SSH
      nixos-install
      ```
      The `nixos`/`boot` labels match the committed `dev-vm-hardware.nix`, so the flake evaluates before `make bootstrap` regenerates it.
-2. Before switching, add your Mac's SSH public key to `shared.nix` — sshd is key-only (`PasswordAuthentication = false`):
+2. Before switching, add your Mac's SSH public key to `shared.nix` — sshd is key-only (`PasswordAuthentication = false`). No key yet? `ssh-keygen -t ed25519` on the Mac.
    ```nix
    users.users.johnmaguire.openssh.authorizedKeys.keys = [ "ssh-ed25519 ..." ];
    ```
