@@ -26,7 +26,7 @@
       "video"
     ];
     linger = true;
-    # openssh.authorizedKeys.keys = [ "ssh-ed25519 ..." ];
+    johnmaguire.openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINBQBuuDBQBe7Ef+/CUMlrWwxyoTY7Awe8QRcFb6WXvJ johnmaguire@johnmaguire-macbookpro" ];
   };
   security.sudo.wheelNeedsPassword = false;
 

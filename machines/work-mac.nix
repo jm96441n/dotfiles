@@ -19,8 +19,8 @@
       "deezer"
       "ghostty"
       "omniwm"
+      "rex-app"
       "signal"
-      "slack"
       "zen"
     ];
   };
