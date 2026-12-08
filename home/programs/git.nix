@@ -144,7 +144,7 @@
       url."git@github.com:".pushInsteadOf = "https://github.com/";
 
       # Conditional includes
-      includeIf."gitdir:~/hashi/".path = "~/.dotfiles/git/hashi/.gitconfig";
+      includeIf."gitdir:~/teleport/".path = "~/.dotfiles/git/teleport/.gitconfig";
 
     };
   };

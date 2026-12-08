@@ -12,7 +12,7 @@
     settings = {
       "*" = {
         AddKeysToAgent = "yes";
-        IdentityFile = [ "~/.ssh/github_rsa" ];
+        IdentityFile = [ "~/.ssh/id_rsa" ];
       };
     };
   };

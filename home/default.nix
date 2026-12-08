@@ -28,7 +28,7 @@
 
   # This value determines the Home Manager release that your configuration is
   # compatible with
-  home.stateVersion = "25.11";
+  home.stateVersion = "26.11";
 
   # Let Home Manager install and manage itself
   programs.home-manager.enable = true;
