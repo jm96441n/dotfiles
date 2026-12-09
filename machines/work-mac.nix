@@ -20,6 +20,7 @@
       "ghostty"
       "omniwm"
       "rex-app"
+      "raycast"
       "signal"
       "zen"
     ];
