@@ -32,9 +32,11 @@
     enableKeyMapping = true;
     remapCapsLockToControl = true;
   };
+
   system.defaults.NSGlobalDomain = {
     InitialKeyRepeat = 13; # units of 15ms
     KeyRepeat = 3;
+    "com.apple.swipescrolldirection" = false;
   };
 
   system.stateVersion = 6;
