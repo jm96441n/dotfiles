@@ -16,6 +16,19 @@ vim.filetype.add({
     ["helmfile.*%.ya?ml"] = "helm",
   },
 })
+local function paste()
+  return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+end
+
+vim.g.clipboard = {
+  name = "OSC 52",
+  copy = {
+    ["+"] = require("vim.ui.clipboard.osc52").copy("+"),
+    ["*"] = require("vim.ui.clipboard.osc52").copy("*"),
+  },
+  paste = { ["+"] = paste, ["*"] = paste },
+}
+vim.opt.clipboard = "unnamedplus"
 
 -- Then create a command that uses this function
 vim.api.nvim_create_user_command("VResizePercent", function(opts)

@@ -74,10 +74,8 @@
     bitwarden-cli
     cmake
     curl
-    consul
     dolt
     delta # for git pager
-    devbox
     direnv
     dolt
     eza
@@ -94,9 +92,7 @@
     # ghostty
     gnumake
     gomplate
-    hcp
     kubernetes-helm
-    helix
     herdr
     hub
     hunk.packages.${pkgs.stdenv.hostPlatform.system}.default
@@ -109,7 +105,6 @@
     lua5_1
     lua51Packages.luarocks-nix
     k9s
-    kitty
     kubectl
     mako
     mariadb
@@ -131,19 +126,17 @@
     sentry-cli
     slurp
     sops
-    sshuttle
     ssh-to-age
     starship
     strace
     stylua
     squawk
+    teleport
+    terraform
     tmux
     tree
-    terraform
     (callPackage ../pkgs/terminal-browser.nix { })
     unzip
-    vagrant
-    vault
     vlc
     vim
     wget

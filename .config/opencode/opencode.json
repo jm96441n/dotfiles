@@ -7,6 +7,18 @@
       "effect": "allow"
     }
   ],
+  "providers": {
+    "openai": {
+      "settings": {
+        "baseURL": "http://127.0.0.1:18443"
+      }
+    },
+    "anthropic": {
+      "settings": {
+        "baseURL": "http://127.0.0.1:18444"
+      }
+    }
+  },
   "agents": {
     "superPlan-astra": {
       "description": "Independent planning subagent for superPlan using GPT-6 Astra",
@@ -286,15 +298,10 @@
       "template": "{file:./prompts/bdexecissue.md}"
     }
   },
-  "instructions": [
-    "~/.config/opencode/instructions/caveman.md"
-  ],
+  "instructions": ["~/.config/opencode/instructions/caveman.md"],
   "lsp": {
     "gopls": {
-      "command": [
-        "gopls",
-        "-remote=auto"
-      ]
+      "command": ["gopls", "-remote=auto"]
     }
   },
   "mcp": {
@@ -308,21 +315,13 @@
         "disabled": false
       },
       "engram": {
-        "command": [
-          "engram",
-          "mcp",
-          "--tools=agent"
-        ],
+        "command": ["engram", "mcp", "--tools=agent"],
         "type": "local",
         "disabled": false
       },
       "chiasmus": {
         "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "chiasmus"
-        ],
+        "command": ["npx", "-y", "chiasmus"],
         "environment": {
           "CHIASMUS_LOCAL_EMBED": "1",
           "CHIASMUS_LOCAL_EMBED_MODEL": "hf:Qwen/Qwen3-Embedding-0.6B-GGUF",
@@ -332,8 +331,5 @@
       }
     }
   },
-  "plugins": [
-    "opencode-beads",
-    "@dietrichgebert/ponytail"
-  ]
+  "plugins": ["opencode-beads", "@dietrichgebert/ponytail"]
 }
