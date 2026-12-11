@@ -101,15 +101,16 @@
     imagemagick
     jq
     jujutsu
+    k9s
+    kubectl
     lazygit
     lua5_1
     lua51Packages.luarocks-nix
-    k9s
-    kubectl
     mako
     mariadb
     meson
     mise
+    mkcert
     neovim
     nerd-fonts.fira-code
     nixfmt

@@ -15,6 +15,9 @@
     enable = true;
     # Removes any cask not listed here
     onActivation.cleanup = "zap";
+    brews = [
+      "mkcert"
+    ];
     casks = [
       "deezer"
       "ghostty"
