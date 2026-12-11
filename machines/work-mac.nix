@@ -18,6 +18,7 @@
     casks = [
       "deezer"
       "ghostty"
+      "keymapp"
       "omniwm"
       "rex-app"
       "raycast"
