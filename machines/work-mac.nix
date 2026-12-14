@@ -16,9 +16,11 @@
     # Removes any cask not listed here
     onActivation.cleanup = "zap";
     brews = [
-      "mkcert"
-      "docker"
       "colima"
+      "docker"
+      "lima"
+      "mkcert"
+      "socket_vmnet"
     ];
     casks = [
       "deezer"
