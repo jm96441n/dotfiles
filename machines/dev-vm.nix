@@ -6,10 +6,12 @@
 
   networking.hostName = "dev";
 
-  # UTM/QEMU guest agent: lets UTM report the VM's IP, clean shutdowns.
-  services.qemuGuest.enable = true;
+  services.lima.enable = true;
+  users.mutableUsers = true;
+  # Match the user created by Lima before the first rebuild.
+  users.users.johnmaguire.uid = 1000;
 
-  # Headless: Rex for Mac connects over ssh://johnmaguire@dev
+  # Headless: Rex for Mac connects over ssh://johnmaguire@lima-dev-vm
   services.rex.enable = true;
   users.users.johnmaguire.extraGroups = [ "rex" ];
 
@@ -24,6 +26,23 @@
   environment.pathsToLink = [
     "/include"
     "/lib/pkgconfig"
+  ];
+
+  security.pki.certificateFiles = [
+    ../certs/rootCA.pem
+  ];
+
+  networking.extraHosts = ''
+    192.168.105.2 teleport.test
+  '';
+
+  # shortcut: old cross-VM route retained; update when fixing Teleport networking.
+  networking.interfaces.enp0s1.ipv4.routes = [
+    {
+      address = "192.168.105.0";
+      prefixLength = 24;
+      via = "192.168.65.1";
+    }
   ];
 
   environment.extraOutputsToInstall = [ "dev" ];

@@ -9,7 +9,7 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 | `install.sh`                                | Bootstrap: dnf packages, Nix, Home Manager, mise                                                                                                    |
 | `install/`                                  | `packages.sh` (dnf repos/packages, Docker, NVIDIA), SSH key + GitHub key helpers                                                                    |
 | `flake.nix`, `Makefile`                     | NixOS machines + Home Manager; `make switch` etc.                                                                                                   |
-| `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` (UTM on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `work-mac.nix` (macOS, nix-darwin) |
+| `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` + `dev-vm.yaml` (Lima on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `work-mac.nix` (macOS, nix-darwin) |
 | `secrets/`, `.sops.yaml`                    | sops-encrypted secrets (age); edit with `sops secrets/homelab.yaml`                                                                                 |
 | `home/`                                     | Home Manager: `default.nix` (packages), `programs/` (zsh, git, starship, bat, mako, ssh-agent)                                                      |
 | `.config/`                                  | App configs: sway, waybar, wofi, kanshi, ghostty, kitty, tmux, nvim, helix, jj, k9s, ranger, mise                                                   |
@@ -122,50 +122,47 @@ Notes:
 - Ghostty and OmniWM configs are read-only symlinks; edit the files in this repo, not in-app.
 - Caps Lock is remapped to Control; key repeat matches sway (delay 200ms, rate 25).
 
-## Install: dev-vm (UTM on the Mac, NixOS)
+## Install: dev-vm (Lima on the Mac, NixOS)
 
 Headless NixOS VM where dev work happens; Rex on the Mac connects to it over SSH.
 
-1. Create a UTM VM (Virtualize → Linux, aarch64 ISO). Either NixOS ISO works:
-   - **Graphical**: run the installer. User `johnmaguire`, any password.
-   - **Minimal** (better fit for a headless VM): boot to the console, partition and install:
-     ```sh
-     lsblk # confirm the disk; UTM's virtio disk is usually /dev/vda
-     sudo parted /dev/vda -- mklabel gpt
-     sudo parted /dev/vda -- mkpart ESP fat32 1MiB 512MiB
-     sudo parted /dev/vda -- set 1 esp on
-     sudo parted /dev/vda -- mkpart primary ext4 512MiB 100%
-     sudo mkfs.vfat -F 32 -n boot /dev/vda1
-     sudo mkfs.ext4 -L nixos /dev/vda2
+Requires Apple Silicon and macOS 13 or newer. `work-mac` already installs Lima.
+This creates a fresh guest; copy any projects, credentials and Docker data you need
+from UTM separately. Do not apply this configuration to the old UTM guest.
 
-     sudo mount /dev/disk/by-label/nixos /mnt
-     sudo mkdir -p /mnt/boot
-     sudo mount /dev/disk/by-label/boot /mnt/boot
-
-     nixos-generate-config --root /mnt
-     # in /mnt/etc/nixos/configuration.nix: add user johnmaguire with a password
-     nixos-install
-     ```
-     The `nixos`/`boot` labels match the committed `dev-vm-hardware.nix`, so the flake evaluates before `make bootstrap` regenerates it.
-2. Before switching, add your Mac's SSH public key to `shared.nix` — sshd is key-only (`PasswordAuthentication = false`). No key yet? `ssh-keygen -t ed25519` on the Mac.
-   ```nix
-   users.users.johnmaguire.openssh.authorizedKeys.keys = [ "ssh-ed25519 ..." ];
-   ```
-3. Reboot into the VM, then:
+1. On the Mac:
    ```sh
-   nix-shell -p git gnumake
+   cd ~/.dotfiles
+   limactl start --yes --name=dev-vm machines/dev-vm.yaml
+   limactl shell dev-vm
+   ```
+2. In the guest, keep a separate writable checkout in its Linux home:
+   ```sh
    git clone https://github.com/jm96441n/dotfiles.git ~/.dotfiles
-   cd ~/.dotfiles && make bootstrap HOST=dev-vm
+   cd ~/.dotfiles
+   sudo nixos-rebuild boot --flake .#dev-vm
+   exit
    ```
-   `bootstrap` regenerates `machines/dev-vm-hardware.nix` (the committed one is a placeholder) — commit the new file.
-4. On the Mac, point SSH at the VM's IP (shown in UTM's details pane thanks to qemu-guest-agent, or `ip a` in the VM):
+   Use the revision containing the Lima conversion. Do **not** run `make bootstrap`:
+   the image's disk layout is already described in `dev-vm-hardware.nix`.
+3. On the Mac:
+   ```sh
+   limactl restart dev-vm
    ```
-   # ~/.ssh/config
-   Host dev
-     HostName <vm-ip>
+   Add this near the top of `~/.ssh/config`:
    ```
-   UTM's shared-network IPs can change on reboot; update this when they do.
-5. Verify: `ssh dev` from the Mac, then use Rex against `ssh://johnmaguire@dev`.
+   Include ~/.lima/dev-vm/ssh.config
+   ```
+4. Verify: `ssh lima-dev-vm`, then use Rex against
+   `ssh://johnmaguire@lima-dev-vm`.
+
+Day to day, run `make switch HOST=dev-vm` from the guest checkout. On the Mac,
+use `limactl stop dev-vm` / `limactl start dev-vm` to stop and start it.
+The Mac home is mounted read-only; projects and tools live in `/home/johnmaguire`.
+Lima supplies SSH keys, and the template's UID/home match the NixOS user.
+
+The existing `teleport.test` entry and static route are unchanged; cross-VM
+networking still needs updating for Lima.
 
 ## Install: work laptop (Fedora, home-manager only)
 

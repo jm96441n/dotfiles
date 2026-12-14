@@ -1,0 +1,33 @@
+vmType: vz
+arch: aarch64
+mountType: virtiofs
+
+images:
+  - location: "https://github.com/nixos-lima/nixos-lima/releases/download/v0.2.2/nixos-lima-v0.2.2-aarch64.qcow2"
+    arch: aarch64
+    digest: "sha512:bfcb703cdbad28cfd27438dc009408a859f3c4f575d3598d9627ea712c66128e0fa015de2010ce42bb724abc49f45029a4fc81891fb1a04c567378a6fdf31903"
+
+memory: 32GiB
+
+networks:
+  - lima: shared
+
+user:
+  name: johnmaguire
+  home: /home/johnmaguire
+  uid: 1000
+
+mounts:
+  - location: "~"
+    writable: false
+
+portForwards:
+  # Do not intercept host DHCP traffic.
+  - proto: udp
+    guestPort: 68
+    guestIP: 0.0.0.0
+    ignore: true
+
+containerd:
+  system: false
+  user: false

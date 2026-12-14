@@ -42,6 +42,10 @@
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-lima = {
+      url = "github:nixos-lima/nixos-lima";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     {
@@ -56,6 +60,7 @@
       rex,
       rex-rune,
       nix-darwin,
+      nixos-lima,
       ...
     }:
     let
@@ -81,7 +86,10 @@
               home-manager.backupFileExtension = "backup";
               home-manager.extraSpecialArgs = { inherit hunk; };
               home-manager.users.johnmaguire = {
-                imports = [ ./home rex.homeManagerModules.default ];
+                imports = [
+                  ./home
+                  rex.homeManagerModules.default
+                ];
                 targets.genericLinux.enable = nixpkgs.lib.mkForce false;
               };
             }
@@ -109,9 +117,12 @@
         ];
       };
 
-      # UTM VM on Apple Silicon Macs
+      # Lima VM on Apple Silicon Macs
       nixosConfigurations.dev-vm = mkNixos "aarch64-linux" {
-        imports = [ ./machines/dev-vm.nix ];
+        imports = [
+          nixos-lima.nixosModules.lima
+          ./machines/dev-vm.nix
+        ];
       };
 
       # ThinkPad P1 Gen 3
