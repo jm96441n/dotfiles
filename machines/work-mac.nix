@@ -17,6 +17,8 @@
     onActivation.cleanup = "zap";
     brews = [
       "mkcert"
+      "docker"
+      "colima"
     ];
     casks = [
       "deezer"
@@ -45,4 +47,10 @@
   };
 
   system.stateVersion = 6;
+
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "utmctl" ''
+      exec /Applications/UTM.app/Contents/MacOS/utmctl "$@"
+    '')
+  ];
 }

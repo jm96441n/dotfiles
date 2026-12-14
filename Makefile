@@ -1,11 +1,15 @@
 HOST ?= $(shell hostname)
 FLAKE := $(CURDIR)
 
-.PHONY: switch bootstrap home update clean
+.PHONY: mac-switch switch bootstrap home update clean
 
 # Rebuild this NixOS machine.
 switch:
 	sudo nixos-rebuild switch --flake $(FLAKE)#$(HOST)
+
+# Rebuild macos machine
+mac-switch:
+	sudo darwin-rebuild switch --flake ~/.dotfiles#work-mac
 
 # First run after a fresh NixOS install: make bootstrap HOST=home-laptop
 bootstrap:
