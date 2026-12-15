@@ -8,6 +8,7 @@ images:
     digest: "sha512:bfcb703cdbad28cfd27438dc009408a859f3c4f575d3598d9627ea712c66128e0fa015de2010ce42bb724abc49f45029a4fc81891fb1a04c567378a6fdf31903"
 
 memory: 32GiB
+disk: 400GiB
 
 networks:
   - lima: shared
@@ -32,3 +33,16 @@ portForwards:
 containerd:
   system: false
   user: false
+
+provision:
+  - mode: user
+    script: |
+      #!/bin/bash
+      set -eu
+
+      if [ ! -d "$HOME/.dotfiles/.git" ]; then
+        git clone https://github.com/jm96441n/dotfiles.git "$HOME/.dotfiles"
+      fi
+
+      cd "$HOME/.dotfiles"
+      sudo nixos-rebuild boot --flake .#dev-vm
