@@ -134,7 +134,7 @@ from UTM separately. Do not apply this configuration to the old UTM guest.
    ```sh
    cd ~/.dotfiles
    limactl start --yes --name=dev-vm machines/dev-vm.yaml
-   limactl shell dev-vm
+   limactl shell --workdir=/home/johnmaguire dev-vm
    ```
 2. In the guest, keep a separate writable checkout in its Linux home:
    ```sh
@@ -158,7 +158,8 @@ from UTM separately. Do not apply this configuration to the old UTM guest.
 
 Day to day, run `make switch HOST=dev-vm` from the guest checkout. On the Mac,
 use `limactl stop dev-vm` / `limactl start dev-vm` to stop and start it.
-The Mac home is mounted read-only; projects and tools live in `/home/johnmaguire`.
+The Mac home is mounted read-only at `/mnt/host`; projects and tools live in
+the VM's separate `/home/johnmaguire`.
 Lima supplies SSH keys, and the template's UID/home match the NixOS user.
 
 The existing `teleport.test` entry and static route are unchanged; cross-VM
