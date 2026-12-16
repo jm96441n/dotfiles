@@ -7,6 +7,7 @@ images:
     arch: aarch64
     digest: "sha512:bfcb703cdbad28cfd27438dc009408a859f3c4f575d3598d9627ea712c66128e0fa015de2010ce42bb724abc49f45029a4fc81891fb1a04c567378a6fdf31903"
 
+cpus: 8
 memory: 32GiB
 disk: 400GiB
 

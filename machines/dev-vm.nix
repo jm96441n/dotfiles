@@ -32,18 +32,25 @@
     ../certs/rootCA.pem
   ];
 
-  networking.extraHosts = ''
-    192.168.105.2 teleport.test
-  '';
+  networking = {
+    extraHosts = ''
+      192.168.105.7 teleport.test
+    '';
 
-  # shortcut: old cross-VM route retained; update when fixing Teleport networking.
-  networking.interfaces.enp0s1.ipv4.routes = [
-    {
-      address = "192.168.105.0";
-      prefixLength = 24;
-      via = "192.168.65.1";
-    }
-  ];
+    firewall = {
+      enable = true;
+      allowedTCPPorts = [ 443 ];
+    };
+  };
+
+  # # shortcut: old cross-VM route retained; update when fixing Teleport networking.
+  # networking.interfaces.enp0s1.ipv4.routes = [
+  #   {
+  #     address = "192.168.105.0";
+  #     prefixLength = 24;
+  #     via = "192.168.65.1";
+  #   }
+  # ];
 
   environment.extraOutputsToInstall = [ "dev" ];
 

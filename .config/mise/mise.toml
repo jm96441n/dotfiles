@@ -1,12 +1,12 @@
 [tools]
 node = '26.7.0'
-golang = '1.27.3'
+golang = '1.27.5'
 python = '3.15.2'
 # ruby='3.4.3'
-rust = '1.100.0'
+rust = '1.100.1'
 # lua: provided by nix (home/default.nix, lua5_1) for neovim support
 "cargo:cargo-binstall" = "latest"
-"npm:@tobilu/qmd" = "latest"
+# "npm:@tobilu/qmd" = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["python"]
