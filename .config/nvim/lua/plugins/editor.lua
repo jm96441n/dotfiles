@@ -353,26 +353,15 @@ return {
     end,
   },
 
-  -- tmux navigator
+  -- navigate between nvim windows and Rex panes
+  -- mappings/terminal disabled: LazyVim's default <C-hjkl> window-nav
+  -- keymaps load after this and would win, so we map them ourselves
+  -- in config/keymaps.lua, which loads last.
   {
-    "christoomey/vim-tmux-navigator",
+    "baggiponte/rex-navigator.nvim",
+    main = "rex-navigator",
     lazy = false,
-    cmd = {
-      "TmuxNavigateLeft",
-      "TmuxNavigateDown",
-      "TmuxNavigateUp",
-      "TmuxNavigateRight",
-      "TmuxNavigatePrevious",
-    },
-    init = function()
-      vim.g.tmux_navigator_no_mappings = 1
-    end,
-    config = function()
-      local f = vim.fn.glob("~/.config/herdr/plugins/github*/vim-herdr-navigation-*/**/editor/nvim.lua", false, true)[1]
-      if f then
-        dofile(f)
-      end
-    end,
+    opts = { mappings = false, terminal = false },
   },
 
   -- oil for better file management

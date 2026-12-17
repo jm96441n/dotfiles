@@ -112,6 +112,7 @@
           rex.homeManagerModules.default
           {
             programs.rex.enable = true;
+            programs.rex.config = ./.config/rex/init.lua;
             services.rex.enable = true;
           }
         ];

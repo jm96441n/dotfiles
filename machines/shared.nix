@@ -26,11 +26,17 @@
       "video"
     ];
     linger = true;
-    openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINBQBuuDBQBe7Ef+/CUMlrWwxyoTY7Awe8QRcFb6WXvJ johnmaguire@johnmaguire-macbookpro" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINBQBuuDBQBe7Ef+/CUMlrWwxyoTY7Awe8QRcFb6WXvJ johnmaguire@johnmaguire-macbookpro"
+    ];
   };
   security.sudo.wheelNeedsPassword = false;
 
-  programs.zsh.enable = true;
+  programs = {
+    zsh.enable = true;
+    # Run prebuilt generic-Linux binaries (mason, mise's node/python, tree-sitter CLI).
+    nix-ld.enable = true;
+  };
 
   services.openssh = {
     enable = true;
@@ -38,9 +44,6 @@
   };
 
   virtualisation.docker.enable = true;
-
-  # Run prebuilt generic-Linux binaries (mason, mise's node/python, tree-sitter CLI).
-  programs.nix-ld.enable = true;
 
   environment.systemPackages = with pkgs; [
     git

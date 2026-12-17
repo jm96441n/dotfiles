@@ -44,10 +44,16 @@ M.map("n", "<C-f>", "<cmd>silent !tmux neww tmux-sessionizer<CR>")
 -- toggle term
 M.map("t", "<esc>", [[<C-\><C-n>]], { noremap = true })
 M.map("t", "jk", [[<C-\><C-n>]], { noremap = true })
-M.map("t", "<C-h>", [[<C-\><C-n><C-W>h]], { noremap = true })
-M.map("t", "<C-j>", [[<C-\><C-n><C-W>j]], { noremap = true })
-M.map("t", "<C-k>", [[<C-\><C-n><C-W>k]], { noremap = true })
-M.map("t", "<C-l>", [[<C-\><C-n><C-W>l]], { noremap = true })
+-- navigate between nvim windows and Rex panes (overrides LazyVim's
+-- window-only <C-hjkl> defaults, which load after this file)
+M.map("n", "<C-h>", "<Plug>(RexNavigateLeft)")
+M.map("n", "<C-j>", "<Plug>(RexNavigateDown)")
+M.map("n", "<C-k>", "<Plug>(RexNavigateUp)")
+M.map("n", "<C-l>", "<Plug>(RexNavigateRight)")
+M.map("t", "<C-h>", [[<C-\><C-n>]] .. "<Plug>(RexNavigateLeft)")
+M.map("t", "<C-j>", [[<C-\><C-n>]] .. "<Plug>(RexNavigateDown)")
+M.map("t", "<C-k>", [[<C-\><C-n>]] .. "<Plug>(RexNavigateUp)")
+M.map("t", "<C-l>", [[<C-\><C-n>]] .. "<Plug>(RexNavigateRight)")
 
 -- JJ.nvim pickers and commands
 vim.keymap.set("n", "<leader>gj", function()

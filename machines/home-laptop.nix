@@ -27,6 +27,7 @@
   # Socket: /run/user/1000/rex/server.sock — point rex-rune there.
   home-manager.users.johnmaguire = {
     programs.rex.enable = true;
+    programs.rex.config = ../.config/rex/init.lua;
     services.rex.enable = true;
   };
   # Keep the user service (and rex sessions) alive after logout.

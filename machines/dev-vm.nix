@@ -14,6 +14,12 @@
   # Headless: Rex for Mac connects over ssh://johnmaguire@lima-dev-vm
   services.rex.enable = true;
   users.users.johnmaguire.extraGroups = [ "rex" ];
+  # nvim runs here, so the rex-navigator companion (ctrl+h/j/k/l) belongs
+  # on this side, not the Mac client.
+  home-manager.users.johnmaguire = {
+    programs.rex.enable = true;
+    programs.rex.config = ../.config/rex/init.lua;
+  };
 
   # FIDO2: library, pkg-config, and device access
   environment.systemPackages = with pkgs; [
