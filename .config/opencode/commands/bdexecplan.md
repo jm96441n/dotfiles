@@ -102,9 +102,7 @@ Then execute the issue. Pick one of:
 6. Verify acceptance criteria, then `bd close [issue-id] --reason "<summary>"`
 7. If blocked: `bd create` a blocker, `bd dep add [issue-id] <blocker-id> --type blocks`, comment on the original, and `bd update [issue-id] --status open`
 
-**Option 2 — Delegate via a pi sub-agent**: Spawn a sub-agent via bash to keep the orchestrator context clean:
-
-Delegate each issue (or the whole scope) to a sub-agent via the `Task` tool:
+**Option 2 — Delegate via a sub-agent**: Delegate each issue (or the whole scope) to a sub-agent via the `Task` tool:
 
 ```text
 Task(

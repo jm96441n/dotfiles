@@ -1,14 +1,14 @@
 ---
 description: execute-review-fix loop until review passes
 argument-hint: [scope-id]
-allowed-tools: Skill, Task, Bash(bd:*), Bash(jj *)
+allowed-tools: Skill, Task, Agent, Bash(bd:*), Bash(jj *)
 ---
 
 # BD Execute-Review-Fix Loop
 
 ## Overview
 
-Run a self-correcting execution loop over a BD scope. The scope can be an epic, a story, another parent issue, a leaf issue, or omitted entirely. The loop executes work through `/bdexecplan`, reviews the resulting diff, creates fix issues with `/bdplan` when needed, and repeats until review passes cleanly or another stopping condition is met.
+Run a self-correcting execution loop over a BD scope. The scope can be an epic, a story, another parent issue, a leaf issue, or omitted entirely. The loop executes work through `/bdexecplan`, reviews the resulting diff, creates fix issues with the `bead-writer` agent when needed, and repeats until review passes cleanly or another stopping condition is met.
 
 Use `jj` for all version control operations, baselines, diffs, and change inspection in this workflow. Do not use raw `git` commands or Git commit SHAs. Use jj change IDs throughout.
 
@@ -31,7 +31,7 @@ bdloop [scope-id]
   |  |- Review iteration changes
   |  |- Evaluate findings
   |  |  |- No Critical + No Recommendations -> exit success
-  |  |  `- Has Critical or Recommendations -> /bdplan [findings]
+  |  |  `- Has Critical or Recommendations -> Agent(bead-writer) [findings]
   |  `- Verify new ready work exists in scope
   |
   `- Final summary report
@@ -153,15 +153,29 @@ REVIEW RESULT (Iteration [N])
 
 #### Step F: Create Fix Issues
 
-If there are Critical or Recommendation findings, invoke `/bdplan` with the actionable findings only:
+If there are Critical or Recommendation findings, delegate fix-issue creation to the `bead-writer` agent with the actionable findings only. It already knows the epic -> story -> checkpoint rules and bead body templates:
 
 ```text
-Skill("bdplan", args="Fix issues from review iteration [N]:
+Agent(
+  description="Plan fixes for iteration [N]",
+  subagent_type="bead-writer",
+  prompt="
+Task: file fix issues for the actionable findings below from review iteration [N].
 
-[paste Critical and Recommendation findings here]")
+- Add new work beneath the most relevant existing scope (parent ID: [story-or-scope-id]).
+- Prefer new checkpoints within the affected story over new cross-cutting stories.
+- Priority 0 for Critical findings, 1 for Recommendations.
+- Chain fix checkpoints with blocked-by dependencies when sequencing matters.
+- Each checkpoint body quotes the finding (file, line, problem) and uses the Goal / Deliverable / Validation template.
+
+Findings to address (Critical and Recommendations only — ignore Suggestions):
+
+[paste Critical and Recommendation findings here]
+
+Report the new issue IDs created and which scope they were added under.
+"
+)
 ```
-
-`/bdplan` should add the new work beneath the most relevant existing scope when possible. Prefer new checkpoints within the active story before creating cross-cutting follow-up stories.
 
 #### Step G: Verify New Ready Work Exists
 
@@ -203,7 +217,7 @@ Exit when any of these occurs:
 
 - zero Critical and zero Recommendations in review
 - no new jj changes after `/bdexecplan`
-- no new ready issues after `/bdplan`
+- no new ready issues after the fix-issue agent runs
 - iteration counter reaches 5
 - findings repeat across consecutive iterations
 - no ready work at start
@@ -214,5 +228,5 @@ Exit when any of these occurs:
 1. Keep the loop lightweight and delegate real execution to `/bdexecplan`.
 2. Use the narrowest scope that matches the work, especially story scope for reviewable slices.
 3. Scope each review to the current iteration diff, not the entire codebase.
-4. Let `/bdplan` create fix checkpoints or stories instead of embedding ad hoc todo lists.
+4. Let the `bead-writer` agent create fix checkpoints or stories instead of embedding ad hoc todo lists.
 5. Report clearly when the loop stopped because execution or review could not make progress.

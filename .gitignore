@@ -12,14 +12,6 @@ system/.private_function
 .dolt/
 *.db
 
-# pi coding agent (symlinked from ~/.pi -> ~/.dotfiles/.config/pi)
-# Credentials, regenerable catalog, ephemeral sessions, and installed deps
-.config/pi/agent/auth.json
-.config/pi/agent/models-store.json
-.config/pi/agent/sessions/
-.config/pi/agent/trust.json
-.config/pi/agent/memory
-.config/pi/agent/extensions/*/node_modules/
 .config/opencode/service.json
 
 # Beads / Dolt files (added by bd init)

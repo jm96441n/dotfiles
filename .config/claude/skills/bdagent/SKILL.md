@@ -37,7 +37,7 @@ Example:
 
 This command is used after planning:
 
-1. `/bdplan` creates or extends the epic, stories, and checkpoints
+1. `/mkplan` writes the plan, then `/polish` creates the epic, stories, and checkpoints and polishes them
 2. you choose the scope to execute
 3. `/bdagent` creates an isolated worktree and starts `/bdloop [scope-id]`
 4. the background agent executes, reviews, and fixes work for that scope
@@ -64,7 +64,7 @@ Before creating the worktree, confirm the scope exists:
 bd show "$scope_id"
 ```
 
-If the scope does not exist, inform the user and suggest running `/bdplan` first.
+If the scope does not exist, inform the user and suggest running `/mkplan` and `/polish` first.
 
 ### 3. Check Ready Work
 

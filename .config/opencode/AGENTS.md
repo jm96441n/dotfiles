@@ -40,7 +40,8 @@ server (graph, map, search) to build context of the repository.
 
 For multi-step implementation tasks, prefer the bd skill workflow:
 
-- `/bdplan` to create or extend epic -> story -> checkpoint plans with explicit dependencies
+- `/plan` to write or revise a markdown plan under `.opencode/plans/`
+- `/polish` to convert a plan into an epic -> story -> checkpoint graph and polish it until it converges
 - `/bdloop` to execute a scoped plan with automatic review feedback loops
 - `/bdexecissue` for targeted single-issue execution
 - `/bdexecplan` to execute an epic, story, or issue scope

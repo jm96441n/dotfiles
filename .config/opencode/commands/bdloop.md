@@ -8,9 +8,9 @@ allowed-tools: Skill, Task, Bash(bd:*), Bash(jj *), Bash(git *)
 
 ## Overview
 
-Run a self-correcting execution loop over a BD scope. The scope can be an epic, a story, another parent issue, a leaf issue, or omitted entirely. Each iteration delegates scoped execution to a sub-agent via the `Task` tool (the same work that `/bdexecplan` would do interactively), reviews the resulting diff, then delegates fix-issue creation to a sub-agent (the same work `/bdplan` would do), and repeats until review passes cleanly or another stopping condition is met.
+Run a self-correcting execution loop over a BD scope. The scope can be an epic, a story, another parent issue, a leaf issue, or omitted entirely. Each iteration delegates scoped execution to a sub-agent via the `Task` tool (the same work that `/bdexecplan` would do interactively), reviews the resulting diff, then delegates fix-issue creation to the `bead-writer` sub-agent, and repeats until review passes cleanly or another stopping condition is met.
 
-> **Important**: Do not try to invoke `/bdexecplan`, `/bdexecissue`, or `/bdplan` directly. Those are user-facing slash commands and cannot be fired by an agent. Always delegate via the `Task` tool as shown below.
+> **Important**: Do not try to invoke `/bdexecplan` or `/bdexecissue` directly. Those are user-facing slash commands and cannot be fired by an agent. Always delegate via the `Task` tool as shown below.
 
 Detect the repo's VCS at the start of the workflow and use it for all baselines, diffs, and change inspection:
 
@@ -186,20 +186,20 @@ REVIEW RESULT (Iteration [N])
 
 #### Step F: Create Fix Issues
 
-If there are Critical or Recommendation findings, delegate fix-issue creation to a sub-agent via the `Task` tool (subagent type `beads-task-agent`). **Do not** try to invoke `/bdplan` — slash commands cannot be fired by an agent. Inline the bdplan rules in the sub-agent prompt:
+If there are Critical or Recommendation findings, delegate fix-issue creation to the `bead-writer` sub-agent via the `Task` tool. It already knows the epic -> story -> checkpoint rules and bead body templates:
 
 ```text
 Task(
   description="Plan fixes for iteration [N]",
-  subagent_type="general",
+  subagent_type="bead-writer",
   prompt="
-Create bd fix issues for the actionable findings below from review iteration [N]. Use the bdplan rules:
+Task: file fix issues for the actionable findings below from review iteration [N].
 
-- Add new work beneath the most relevant existing scope when possible.
-- Prefer new checkpoints within the active story (parent ID: [story-or-scope-id]) over creating new cross-cutting stories.
-- Use bd create with --type task --labels checkpoint --parent <parent-id> --priority 1 (or 0 for Critical).
-- Add blocking dependencies between fix checkpoints with --deps blocks:<id> when sequencing matters.
-- Each issue description should include: Goal, Deliverable, Validation.
+- Add new work beneath the most relevant existing scope (parent ID: [story-or-scope-id]).
+- Prefer new checkpoints within the affected story over new cross-cutting stories.
+- Priority 0 for Critical findings, 1 for Recommendations.
+- Chain fix checkpoints with blocked-by dependencies when sequencing matters.
+- Each checkpoint body quotes the finding (file, line, problem) and uses the Goal / Deliverable / Validation template.
 
 Findings to address (Critical and Recommendations only — ignore Suggestions):
 

@@ -71,6 +71,7 @@
     beads
     bison
     bitwarden-cli
+    claude-code
     cmake
     curl
     dolt
@@ -119,14 +120,13 @@
     nmap
     opencode
     packer
-    peek
     pnpm
     powertop
     postgresql
     python3
-    ranger
+    # TODO: drop override once nixos-unstable includes NixOS/nixpkgs#607165 (cc8568b)
+    (ranger.overridePythonAttrs (_: { dontCheckPythonMetadata = true; }))
     ripgrep
-    sentry-cli
     slurp
     sops
     ssh-to-age
@@ -175,10 +175,6 @@
       source = ../.config/helix;
       recursive = true;
     };
-    ".config/mcphub" = {
-      source = ../.config/mcphub;
-      recursive = true;
-    };
     ".config/nvim" = {
       source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/.config/nvim";
       recursive = true;
@@ -207,10 +203,6 @@
       source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/.config/opencode";
       recursive = true;
     };
-    ".pi" = {
-      source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/.config/pi";
-      recursive = true;
-    };
     ".config/k9s" = {
       source = ../.config/k9s;
       recursive = true;
@@ -224,7 +216,21 @@
     ".config/ghostty/config".text = builtins.readFile ../.config/ghostty/config + ''
       command = ${config.programs.zsh.package}/bin/zsh
     '';
-  };
+    # Claude Code: link agents/workflows wholesale, but never ~/.claude itself
+    # (it holds credentials, history and per-project memory).
+    ".claude/agents".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/.config/claude/agents";
+    ".claude/workflows".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/.config/claude/workflows";
+  }
+  # Claude Code skills: one symlink per skill dir, since Claude manages
+  # ~/.claude/skills/synced itself. New skill dirs must be git-tracked to be seen.
+  // pkgs.lib.mapAttrs' (
+    name: _:
+    pkgs.lib.nameValuePair ".claude/skills/${name}" {
+      source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/.config/claude/skills/${name}";
+    }
+  ) (pkgs.lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../.config/claude/skills));
 
   # Environment variables
   home.sessionVariables = {

@@ -13,7 +13,7 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 | `secrets/`, `.sops.yaml`                    | sops-encrypted secrets (age); edit with `sops secrets/homelab.yaml`                                                                                 |
 | `home/`                                     | Home Manager: `default.nix` (packages), `programs/` (zsh, git, starship, bat, mako, ssh-agent)                                                      |
 | `.config/`                                  | App configs: sway, waybar, wofi, kanshi, ghostty, kitty, tmux, nvim, helix, jj, k9s, ranger, mise                                                   |
-| `.config/{opencode,claude,pi,mcphub,herdr}` | AI coding agent configs                                                                                                                             |
+| `.config/{opencode,claude,herdr}`           | AI coding agent configs                                                                                                                             |
 | `bin/`                                      | Scripts: `dotfiles`, `tmux-sessionizer`, `tmux-cht`, `git-heatmap`, `git-new-branch`, `review`, etc.                                                |
 | `git/`                                      | Extra git config                                                                                                                                    |
 | `system/`                                   | Env files (private env written here at install)                                                                                                     |
