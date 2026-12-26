@@ -27,8 +27,8 @@ bindsym $mod+Return exec ghostty
 # kill focused window
 bindsym $mod+Shift+q kill
 
-# screenshot - region select -> satty for annotation
-bindsym $mod+Shift+s exec 'grim -g "$(slurp -o -d)" - | ~/.cargo/bin/satty --filename - --early-exit --copy-command wl-copy'
+# screenshot - flameshot gui
+bindsym $mod+Shift+s exec flameshot gui
 
 # start wofi (a program launcher, replacing rofi)
 bindsym $mod+d exec ~/.config/wofi/launcher.sh

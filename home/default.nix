@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   pkgs,
   hunk,
   ...
@@ -83,6 +82,7 @@
     fd
     ffmpeg
     (callPackage ../pkgs/floci.nix { })
+    (flameshot.override { enableWlrSupport = true; })
     fzf
     grim
     gcc

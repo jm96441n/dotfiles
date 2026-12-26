@@ -4,6 +4,7 @@
   environment.systemPackages = with pkgs; [
     bitwarden-desktop
     chromium
+    discord
     firefox
     obsidian
     signal-desktop
