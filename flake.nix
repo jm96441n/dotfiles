@@ -42,6 +42,11 @@
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # apps VM on homelab
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixos-lima = {
       url = "github:nixos-lima/nixos-lima";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -61,6 +66,7 @@
       rex-rune,
       nix-darwin,
       nixos-lima,
+      microvm,
       ...
     }:
     let
@@ -148,7 +154,9 @@
       nixosConfigurations.homelab = mkNixos "x86_64-linux" [ ] {
         imports = [
           sops-nix.nixosModules.sops
+          microvm.nixosModules.host
           ./machines/homelab.nix
+          ./machines/homelab-apps.nix
         ];
       };
 

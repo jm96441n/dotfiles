@@ -9,7 +9,7 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 | `install.sh`                                | Bootstrap: dnf packages, Nix, Home Manager                                                                                                          |
 | `install/`                                  | `packages.sh` (dnf repos/packages, Docker, NVIDIA), SSH key + GitHub key helpers                                                                    |
 | `flake.nix`, `Makefile`                     | NixOS machines + Home Manager; `make switch` etc.                                                                                                   |
-| `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` + `dev-vm.yaml` (Lima on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `work-mac.nix` (macOS, nix-darwin) |
+| `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` + `dev-vm.yaml` (Lima on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `homelab-apps.nix` + `homelab-apps-vm.nix` (microVM for personal apps, homelab only), `work-mac.nix` (macOS, nix-darwin) |
 | `secrets/`, `.sops.yaml`                    | sops-encrypted secrets (age); edit with `sops secrets/homelab.yaml`                                                                                 |
 | `home/`                                     | Home Manager: `default.nix` (common, every Linux host), `dev.nix`, `desktop.nix` (added per host in `flake.nix`), `programs/` (zsh, git, starship, bat, mako, ssh-agent)                                                      |
 | `.config/`                                  | App configs: sway, waybar, wofi, kanshi, ghostty, kitty, tmux, nvim, helix, jj, k9s, ranger                                                         |
@@ -92,6 +92,16 @@ The ZFS pool `mediapool` (`sda`/`sdb`/`sdc`) is imported as-is; only `nvme0n1` i
 - Encrypted with [sops-nix](https://github.com/Mic92/sops-nix) + age. Recipients are in `.sops.yaml`.
 - Edit: `sops secrets/homelab.yaml`. After adding a recipient: `sops updatekeys secrets/homelab.yaml`.
 - Media stack compose file: `machines/homelab-docker-compose.yaml`. Rebuilding with a changed file runs `docker compose up -d`.
+
+## Apps VM (homelab only)
+
+ironscripture and movieswithfriends run as podman containers in a [microvm.nix](https://github.com/microvm-nix/microvm.nix) guest, next to NATS, Postgres, an OpenTelemetry collector and their own Cloudflare tunnel. `machines/homelab-apps.nix` is the host side (network isolation, secrets, backups), `machines/homelab-apps-vm.nix` the guest.
+
+- **First time**: replace each `REPLACE_ME` with `sops secrets/homelab-apps.yaml`. Create a new tunnel in the Cloudflare dashboard for `apps_tunnel_token`, with public hostnames pointing to `http://localhost:4000` (ironscripture) and `http://localhost:4001` (movieswithfriends). Then `make switch`.
+- **Deploys**: push `ghcr.io/jm96441n/<app>:main` (public package); the VM checks for a new image every minute.
+- **Log in**: `ssh root@apps-vm` from homelab. Logs: `journalctl -u podman-ironscripture`. VM console: `journalctl -u microvm@apps` on homelab.
+- **Network**: the guest reaches the internet only, not homelab, the LAN or the tailnet.
+- **Data**: `/var/lib/microvms/apps/var.img`. Daily database dumps are kept for 14 days in `/mediapool/backups/apps`.
 
 ## Make targets
 
