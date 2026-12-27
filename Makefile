@@ -28,4 +28,3 @@ update:
 clean:
 	sudo nix-collect-garbage -d
 	nix-collect-garbage -d
-	mise prune

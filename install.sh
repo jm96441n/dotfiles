@@ -31,8 +31,6 @@ home-manager switch -b backup --extra-experimental-features nix-command --extra-
 
 fc-cache -fv
 
-mise install
-
 cat >"$DOTFILES_DIR/system/.private_env" <<EOF
 export GITHUB_TOKEN="$GITHUB_TOKEN"
 EOF

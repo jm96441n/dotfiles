@@ -78,13 +78,11 @@
     lazygit
     lua5_1
     lua51Packages.luarocks-nix
-    mise
     neovim
     nixfmt
     nmap
     opencode
     powertop
-    python3
     # TODO: drop override once nixos-unstable includes NixOS/nixpkgs#607165 (cc8568b)
     (ranger.overridePythonAttrs (_: { dontCheckPythonMetadata = true; }))
     ripgrep
@@ -107,6 +105,7 @@
   imports = [
     ./programs/claude.nix
     ./programs/git.nix
+    ./programs/languages.nix
     ./programs/ssh-agent.nix
     ./programs/zsh.nix
     ./programs/bat.nix
@@ -117,11 +116,6 @@
   home.file = {
     ".tmux.conf".source = ../.config/tmux/.tmux.conf;
     ".tmux.conf.local".source = ../.config/tmux/.tmux.conf.local;
-    ".default-gems".source = ../.config/mise/.default-gems;
-    ".default-npm-packages".source = ../.config/mise/.default-npm-packages;
-    ".default-python-packages".source = ../.config/mise/.default-python-packages;
-    ".default-go-packages".source = ../.config/mise/.default-go-packages;
-    ".config/mise/config.toml".source = ../.config/mise/mise.toml;
     ".config/helix" = {
       source = ../.config/helix;
       recursive = true;

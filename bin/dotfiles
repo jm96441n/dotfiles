@@ -17,11 +17,11 @@ sub_help() {
   echo "Usage: $BIN_NAME <command>"
   echo
   echo "Commands:"
-  echo "   clean            Clean up caches (nix, mise; dnf on Fedora)"
+  echo "   clean            Clean up caches (nix; dnf on Fedora)"
   echo "   edit             Open dotfiles in \$EDITOR"
   echo "   help             This help message"
   echo "   switch           Apply config (nixos-rebuild on NixOS, home-manager on Fedora)"
-  echo "   update           Update flake inputs, then switch, then update mise (dnf first on Fedora)"
+  echo "   update           Update flake inputs, then switch (dnf first on Fedora)"
 }
 
 sub_edit() {
@@ -40,7 +40,6 @@ sub_update() {
   is_nixos || sudo dnf upgrade
   run_make update
   sub_switch
-  mise upgrade
 }
 
 sub_clean() {
@@ -50,7 +49,6 @@ sub_clean() {
   else
     sudo dnf clean all
     nix-collect-garbage -d
-    mise prune
   fi
 }
 

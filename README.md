@@ -6,13 +6,13 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 
 | Path                                        | What                                                                                                                                                |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install.sh`                                | Bootstrap: dnf packages, Nix, Home Manager, mise                                                                                                    |
+| `install.sh`                                | Bootstrap: dnf packages, Nix, Home Manager                                                                                                          |
 | `install/`                                  | `packages.sh` (dnf repos/packages, Docker, NVIDIA), SSH key + GitHub key helpers                                                                    |
 | `flake.nix`, `Makefile`                     | NixOS machines + Home Manager; `make switch` etc.                                                                                                   |
 | `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` + `dev-vm.yaml` (Lima on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `work-mac.nix` (macOS, nix-darwin) |
 | `secrets/`, `.sops.yaml`                    | sops-encrypted secrets (age); edit with `sops secrets/homelab.yaml`                                                                                 |
 | `home/`                                     | Home Manager: `default.nix` (common, every Linux host), `dev.nix`, `desktop.nix` (added per host in `flake.nix`), `programs/` (zsh, git, starship, bat, mako, ssh-agent)                                                      |
-| `.config/`                                  | App configs: sway, waybar, wofi, kanshi, ghostty, kitty, tmux, nvim, helix, jj, k9s, ranger, mise                                                   |
+| `.config/`                                  | App configs: sway, waybar, wofi, kanshi, ghostty, kitty, tmux, nvim, helix, jj, k9s, ranger                                                         |
 | `.config/{opencode,claude,herdr}`           | AI coding agent configs                                                                                                                             |
 | `bin/`                                      | Scripts: `dotfiles`, `tmux-sessionizer`, `tmux-cht`, `git-heatmap`, `git-new-branch`, `review`, etc.                                                |
 | `git/`                                      | Extra git config                                                                                                                                    |
@@ -26,7 +26,7 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 - **Terminal**: ghostty / kitty + tmux
 - **Editor**: neovim (helix also configured)
 - **VCS**: git + jujutsu
-- **Runtimes**: mise
+- **Runtimes**: nix ([home/programs/languages.nix](./home/programs/languages.nix)); per-project versions via flake dev shells + direnv
 - **Tools**: see `home.packages` in [home/default.nix](./home/default.nix), [home/dev.nix](./home/dev.nix) and [home/desktop.nix](./home/desktop.nix)
 
 ## Install: home-laptop (ThinkPad P1 Gen 3, NixOS)
@@ -100,7 +100,7 @@ switch      nixos-rebuild switch for this host
 bootstrap   first run on a fresh install (copies hardware config)
 home        home-manager switch (non-NixOS)
 update      nix flake update
-clean       garbage-collect nix, prune mise
+clean       garbage-collect nix
 ```
 
 ## Install: work Mac (macOS, nix-darwin)
@@ -178,11 +178,11 @@ Day to day: `make home`. Fedora packages: `sudo dnf upgrade`.
 ## The `dotfiles` command
 
 ```
-clean    Clean up caches (nix, mise; dnf on Fedora)
+clean    Clean up caches (nix; dnf on Fedora)
 edit     Open dotfiles in $EDITOR
 help     This help message
 switch   Apply config (nixos-rebuild on NixOS, home-manager on Fedora)
-update   Update flake inputs, then switch, then update mise (dnf first on Fedora)
+update   Update flake inputs, then switch (dnf first on Fedora)
 ```
 
 On NixOS, `clean` also deletes old system generations, so you can't roll back to them.

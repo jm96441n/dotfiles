@@ -42,7 +42,7 @@
 
   programs = {
     zsh.enable = true;
-    # Run prebuilt generic-Linux binaries (mason, mise's node/python, tree-sitter CLI).
+    # Run prebuilt generic-Linux binaries (mason, tree-sitter CLI, npm and PyPI packages).
     nix-ld.enable = true;
   };
 
