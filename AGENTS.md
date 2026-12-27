@@ -19,6 +19,10 @@ tracked dotfiles, and changes take effect without a rebuild:
 Other home-manager files (sway, waybar, tmux, jj, etc.) are read-only copies in
 the Nix store: edit the source in this repo, then rebuild.
 
+Claude Code's MCP servers are tracked in `.config/claude/mcp.json`. A rebuild merges
+them into `~/.claude.json` (`home/programs/claude.nix`); servers added there by hand
+are kept, and a server dropped from the repo needs `claude mcp remove -s user <name>`.
+
 Not managed by this repo: `~/.agents/skills/` and the rest of `~/.claude`.
 
 ## Quick Reference

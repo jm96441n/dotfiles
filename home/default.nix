@@ -105,6 +105,7 @@
   ];
 
   imports = [
+    ./programs/claude.nix
     ./programs/git.nix
     ./programs/ssh-agent.nix
     ./programs/zsh.nix

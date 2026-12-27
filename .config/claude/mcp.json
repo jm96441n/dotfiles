@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "${CONTEXT7_KEY:-}"
+      }
+    },
+    "engram": {
+      "type": "stdio",
+      "command": "engram",
+      "args": [
+        "mcp",
+        "--tools=agent"
+      ]
+    },
+    "chiasmus": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chiasmus"
+      ],
+      "env": {
+        "CHIASMUS_LOCAL_EMBED": "1",
+        "CHIASMUS_LOCAL_EMBED_MODEL": "hf:Qwen/Qwen3-Embedding-0.6B-GGUF",
+        "CHIASMUS_LOCAL_EMBED_DIM": "1024"
+      }
+    }
+  }
+}
