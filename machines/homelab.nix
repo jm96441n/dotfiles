@@ -16,15 +16,18 @@ in
   # Required by ZFS; any stable 8-hex-digit value.
   networking.hostId = "2e37df79";
 
+  # 8096: Jellyfin web/API; 7359/udp: Jellyfin client auto-discovery.
   # 6881: qBittorrent peer port — without it the client is unconnectable and
   # can't seed (HnR risk on private trackers). Router must forward it too.
-  networking.firewall.allowedTCPPorts = [ 8080 9696 6881 ];
-  networking.firewall.allowedUDPPorts = [ 6881 ];
+  networking.firewall.allowedTCPPorts = [ 8080 8096 9696 6881 ];
+  networking.firewall.allowedUDPPorts = [ 6881 7359 ];
 
   # mDNS: reach the box as homelab.local on the LAN
   services.avahi = {
     enable = true;
     nssmdns4 = true;
+    # LAN only; otherwise homelab.local can resolve to a Docker bridge address.
+    allowInterfaces = [ "eno1" ];
     publish = {
       enable = true;
       addresses = true;
