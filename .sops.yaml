@@ -9,3 +9,8 @@ creation_rules:
       - age:
           - *john
           - *homelab
+  - path_regex: secrets/homelab-alerts\.yaml$
+    key_groups:
+      - age:
+          - *john
+          - *homelab

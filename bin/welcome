@@ -1,4 +1,4 @@
-#! /usr/bin/zsh
+#!/usr/bin/env zsh
 # Modified from https://github.com/G2-Games/welcome.sh
 
 version=0.3.0

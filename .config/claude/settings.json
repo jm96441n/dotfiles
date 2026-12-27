@@ -1,186 +1,25 @@
 {
-  "model": "us.anthropic.claude-opus-4-6-v1",
+  "theme": "auto",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10,
-            "async": true
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
     ],
     "UserPromptSubmit": [
       {
-        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10,
-            "async": true
+            "command": "/bin/sh -c 'rex __internal prompt-submit --agent claude 2>/dev/null || true'",
+            "timeout": 5
           }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/scripts/hook-handle-use.sh",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/home/johnmaguire/.claude/hooks/peon-ping/peon.sh",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      }
-    ]
-  },
-  "enabledPlugins": {
-    "gopls-lsp@claude-plugins-official": true,
-    "context7@claude-plugins-official": true,
-    "github@claude-plugins-official": true,
-    "ralph-loop@claude-plugins-official": true,
-    "atlassian@claude-plugins-official": true
-  },
-  "skipDangerousModePermissionPrompt": true,
-  "alwaysAllow": {
-    "gopls-lsp@claude-plugins-official": true,
-    "tools": [
-      {
-        "tool": "Bash",
-        "patterns": [
-          "bd *",
-          "jj *",
-          "git *",
-          "tea *",
-          "ast-grep *",
-          "sg *"
-        ]
-      },
-      {
-        "tool": "Read",
-        "patterns": [
-          "*"
-        ]
-      },
-      {
-        "tool": "Edit",
-        "patterns": [
-          "*"
-        ]
-      },
-      {
-        "tool": "Write",
-        "patterns": [
-          "*"
-        ]
-      },
-      {
-        "tool": "Skill",
-        "patterns": [
-          "bdexecissue*",
-          "bdexecplan*",
-          "polish*"
-        ]
-      },
-      {
-        "tool": "Task",
-        "patterns": [
-          "*"
         ]
       }
     ]

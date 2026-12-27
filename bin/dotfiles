@@ -1,18 +1,27 @@
-#!/usr/bin/zsh
+#!/usr/bin/env zsh
 
 BIN_NAME=$(basename "$0")
 COMMAND_NAME=$1
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
+# NixOS manages the whole system; anywhere else is Fedora (dnf + home-manager).
+is_nixos() {
+  [ -e /etc/NIXOS ]
+}
+
+run_make() {
+  make -C "$DOTFILES_DIR" "$@"
+}
+
 sub_help() {
   echo "Usage: $BIN_NAME <command>"
   echo
   echo "Commands:"
-  echo "   clean            Clean up caches (dnf, nix, mise)"
+  echo "   clean            Clean up caches (nix, mise; dnf on Fedora)"
   echo "   edit             Open dotfiles in \$EDITOR"
   echo "   help             This help message"
-  echo "   switch           Apply home-manager config"
-  echo "   update           Update dnf, flake inputs, home-manager, mise"
+  echo "   switch           Apply config (nixos-rebuild on NixOS, home-manager on Fedora)"
+  echo "   update           Update flake inputs, then switch, then update mise (dnf first on Fedora)"
 }
 
 sub_edit() {
@@ -20,20 +29,29 @@ sub_edit() {
 }
 
 sub_switch() {
-  home-manager switch --flake "$DOTFILES_DIR#$USER"
+  if is_nixos; then
+    run_make switch
+  else
+    run_make home
+  fi
 }
 
 sub_update() {
-  sudo dnf upgrade
-  nix flake update --flake "$DOTFILES_DIR"
+  is_nixos || sudo dnf upgrade
+  run_make update
   sub_switch
   mise upgrade
 }
 
 sub_clean() {
-  sudo dnf clean all
-  nix-collect-garbage -d
-  mise prune
+  if is_nixos; then
+    # Also collects old system generations, which need root.
+    run_make clean
+  else
+    sudo dnf clean all
+    nix-collect-garbage -d
+    mise prune
+  fi
 }
 
 # Keep in sync with public commands
@@ -45,13 +63,12 @@ case $COMMAND_NAME in
   "" | "-h" | "--help")
     sub_help
     ;;
+  clean | completion | edit | help | switch | update)
+    sub_${COMMAND_NAME}
+    ;;
   *)
-    shift
-    sub_${COMMAND_NAME} $@
-    if [ $? = 127 ]; then
-      echo "'$COMMAND_NAME' is not a known command or has errors." >&2
-      sub_help
-      exit 1
-    fi
+    echo "'$COMMAND_NAME' is not a known command." >&2
+    sub_help >&2
+    exit 1
     ;;
 esac

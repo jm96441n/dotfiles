@@ -11,12 +11,12 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 | `flake.nix`, `Makefile`                     | NixOS machines + Home Manager; `make switch` etc.                                                                                                   |
 | `machines/`                                 | NixOS configs: `shared.nix`, `home-laptop.nix` (ThinkPad P1 Gen 3), `dev-vm.nix` + `dev-vm.yaml` (Lima on Mac), `desktop-apps.nix` (GUI apps, home-laptop only), `homelab.nix` (ZFS + docker compose media server), `work-mac.nix` (macOS, nix-darwin) |
 | `secrets/`, `.sops.yaml`                    | sops-encrypted secrets (age); edit with `sops secrets/homelab.yaml`                                                                                 |
-| `home/`                                     | Home Manager: `default.nix` (packages), `programs/` (zsh, git, starship, bat, mako, ssh-agent)                                                      |
+| `home/`                                     | Home Manager: `default.nix` (common, every Linux host), `dev.nix`, `desktop.nix` (added per host in `flake.nix`), `programs/` (zsh, git, starship, bat, mako, ssh-agent)                                                      |
 | `.config/`                                  | App configs: sway, waybar, wofi, kanshi, ghostty, kitty, tmux, nvim, helix, jj, k9s, ranger, mise                                                   |
 | `.config/{opencode,claude,herdr}`           | AI coding agent configs                                                                                                                             |
 | `bin/`                                      | Scripts: `dotfiles`, `tmux-sessionizer`, `tmux-cht`, `git-heatmap`, `git-new-branch`, `review`, etc.                                                |
 | `git/`                                      | Extra git config                                                                                                                                    |
-| `system/`                                   | Env files (private env written here at install)                                                                                                     |
+| `system/`                                   | Shell functions (`.function`); private env files written here at install                                                                            |
 | `wallpaper/`, `everforest_colors`           | Theme assets                                                                                                                                        |
 
 ## Stack
@@ -27,7 +27,7 @@ Personal NixOS + Fedora (Wayland) setup, managed with [Nix](https://nixos.org/) 
 - **Editor**: neovim (helix also configured)
 - **VCS**: git + jujutsu
 - **Runtimes**: mise
-- **Tools**: see `home.packages` in [home/default.nix](./home/default.nix)
+- **Tools**: see `home.packages` in [home/default.nix](./home/default.nix), [home/dev.nix](./home/dev.nix) and [home/desktop.nix](./home/desktop.nix)
 
 ## Install: home-laptop (ThinkPad P1 Gen 3, NixOS)
 
@@ -178,12 +178,16 @@ Day to day: `make home`. Fedora packages: `sudo dnf upgrade`.
 ## The `dotfiles` command
 
 ```
-clean    Clean up caches (dnf, nix, mise)
+clean    Clean up caches (nix, mise; dnf on Fedora)
 edit     Open dotfiles in $EDITOR
 help     This help message
-switch   Apply home-manager config
-update   Update dnf, flake inputs, home-manager, mise
+switch   Apply config (nixos-rebuild on NixOS, home-manager on Fedora)
+update   Update flake inputs, then switch, then update mise (dnf first on Fedora)
 ```
+
+On NixOS, `clean` also deletes old system generations, so you can't roll back to them.
+
+Shell aliases and the `~dot` / `~projects` named directories are in [home/programs/zsh.nix](./home/programs/zsh.nix). Run `aliases` to list every alias in the current shell.
 
 ## Credits
 

@@ -71,7 +71,7 @@
       ];
 
       mkNixos =
-        system: machine:
+        system: homeModules: machine:
         nixpkgs.lib.nixosSystem {
           inherit system;
           modules = [
@@ -89,7 +89,8 @@
                 imports = [
                   ./home
                   rex.homeManagerModules.default
-                ];
+                ]
+                ++ homeModules;
                 targets.genericLinux.enable = nixpkgs.lib.mkForce false;
               };
             }
@@ -109,6 +110,8 @@
         modules = [
           { nixpkgs.overlays = overlays; }
           ./home
+          ./home/dev.nix
+          ./home/desktop.nix
           rex.homeManagerModules.default
           {
             programs.rex.enable = true;
@@ -119,7 +122,7 @@
       };
 
       # Lima VM on Apple Silicon Macs
-      nixosConfigurations.dev-vm = mkNixos "aarch64-linux" {
+      nixosConfigurations.dev-vm = mkNixos "aarch64-linux" [ ./home/dev.nix ] {
         imports = [
           nixos-lima.nixosModules.lima
           ./machines/dev-vm.nix
@@ -127,7 +130,7 @@
       };
 
       # ThinkPad P1 Gen 3
-      nixosConfigurations.home-laptop = mkNixos "x86_64-linux" {
+      nixosConfigurations.home-laptop = mkNixos "x86_64-linux" [ ./home/dev.nix ./home/desktop.nix ] {
         imports = [
           nixos-hardware.nixosModules.lenovo-thinkpad-p1-gen3
           ./machines/home-laptop.nix
@@ -142,7 +145,7 @@
       };
 
       # ThinkStation P520 home server (ZFS media pool, docker compose)
-      nixosConfigurations.homelab = mkNixos "x86_64-linux" {
+      nixosConfigurations.homelab = mkNixos "x86_64-linux" [ ] {
         imports = [
           sops-nix.nixosModules.sops
           ./machines/homelab.nix

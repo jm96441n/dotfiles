@@ -53,9 +53,9 @@ jj-commit-up() {
     fi
 }
 
-# print all aliases
+# print all aliases defined in the current shell
 aliases() {
-	bat $HOME/.dotfiles/system/.alias
+	alias -L | bat -l zsh
 }
 
 tmpgo() {

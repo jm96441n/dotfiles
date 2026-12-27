@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A new push to a PR replaces its running checks; master runs are left to finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint workflows and compose file
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: actionlint
+        # From the nixpkgs revision in flake.lock.
+        run: nix run --inputs-from . nixpkgs#actionlint
+      - name: docker compose config
+        env:
+          # Dummies: only interpolated, never used. The real keys are in sops.
+          SONARR_API_KEY: dummy
+          RADARR_API_KEY: dummy
+        run: docker compose -f machines/homelab-docker-compose.yaml config -q
+
+  flake-check:
+    name: Flake check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      # Evaluates every NixOS host. It does not look inside homeConfigurations
+      # or darwinConfigurations; the hosts job covers those.
+      - run: nix flake check --no-build --all-systems
+
+  # Built: homelab, dev-vm, johnmaguire (home-manager), work-mac.
+  # Only evaluated: home-laptop. It compiles Ghostty and rex-rune (a large Rust
+  # app) from source on top of 21 GiB of downloads, too slow for a 4-core runner,
+  # so a package that fails to compile there is not caught here.
+  #
+  # Unfree packages (NVIDIA driver, terraform, ...) are allowed in the configs
+  # themselves. sops files stay encrypted: they are only decrypted on activation.
+  hosts:
+    name: ${{ matrix.mode }} ${{ matrix.host }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: homelab
+            mode: build
+            runner: ubuntu-24.04
+            attr: nixosConfigurations.homelab.config.system.build.toplevel
+          - host: home-laptop
+            mode: eval
+            runner: ubuntu-24.04
+            attr: nixosConfigurations.home-laptop.config.system.build.toplevel
+          - host: dev-vm
+            mode: build
+            runner: ubuntu-24.04-arm
+            attr: nixosConfigurations.dev-vm.config.system.build.toplevel
+          - host: johnmaguire
+            mode: build
+            runner: ubuntu-24.04
+            attr: homeConfigurations.johnmaguire.activationPackage
+          - host: work-mac
+            mode: build
+            runner: macos-26
+            attr: darwinConfigurations.work-mac.system
+    env:
+      ATTR: ${{ matrix.attr }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Evaluate
+        run: nix eval --raw ".#$ATTR.drvPath"
+      - name: Build
+        if: matrix.mode == 'build'
+        run: nix build --no-link --print-build-logs ".#$ATTR"
+      - name: Disk usage
+        if: always()
+        run: df -h

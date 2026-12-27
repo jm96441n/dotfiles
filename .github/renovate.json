@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "schedule:weekly"
+  ],
+  "timezone": "America/New_York",
+  "enabledManagers": ["docker-compose", "github-actions"],
+  "docker-compose": {
+    "managerFilePatterns": ["machines/homelab-docker-compose.yaml"]
+  },
+  "packageRules": [
+    {
+      "description": "One PR for container updates; majors get their own",
+      "matchManagers": ["docker-compose"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "homelab containers"
+    },
+    {
+      "description": "LinuxServer tags like 5.3.0_v2.1.2-ls487 and 12.4ubu2604-ls60; skips nightly, develop and libtorrentv1",
+      "matchPackageNames": ["lscr.io/linuxserver/**"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:_v[\\d.]+|ubu\\d+)?-ls(?<build>\\d+)$"
+    },
+    {
+      "description": "LinuxServer *arr tags have a fourth number: 7.0.3.10918-ls328",
+      "matchPackageNames": ["lscr.io/linuxserver/{prowlarr,radarr,sonarr}"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "Sonarr's -ls counter restarted: ls325 to ls329 are older builds than ls1 and up. Delete once Sonarr is past 4.0.20",
+      "matchPackageNames": ["lscr.io/linuxserver/sonarr"],
+      "allowedVersions": "!/^4\\.0\\.20\\.3014-ls32\\d$/"
+    }
+  ]
+}

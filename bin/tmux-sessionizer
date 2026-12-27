@@ -1,4 +1,4 @@
-#! /usr/bin/zsh
+#!/usr/bin/env zsh
 # stolen from https://github.com/ThePrimeagen/.dotfiles/blob/master/bin/.local/bin/tmux-sessionizer
 
 if [[ $# -eq 1 ]]; then

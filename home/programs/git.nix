@@ -9,6 +9,16 @@
   programs.git = {
     enable = true;
 
+    # Written to ~/.config/git/ignore, git's default global ignore file.
+    # Keep to files no project would track.
+    ignores = [
+      ".DS_Store"
+      "*.swp"
+      "*~"
+      ".direnv/"
+      "**/.claude/settings.local.json"
+    ];
+
     settings = {
       # User information
       user = {
@@ -60,7 +70,6 @@
 
       # Core settings
       core = {
-        excludesfile = "~/.gitignore_global";
         editor = "nvim";
         pager = "delta";
       };

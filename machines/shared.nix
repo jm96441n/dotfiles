@@ -7,9 +7,17 @@
     ];
     trusted-users = [ "johnmaguire" ];
   };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+  nix.optimise.automatic = true;
   nixpkgs.config.allowUnfree = true;
 
   boot.loader.systemd-boot.enable = true;
+  # /boot is under 1G on homelab; cap how many generations keep kernels there.
+  boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking.networkmanager.enable = true;

@@ -81,6 +81,15 @@ in
       "jjdv" = "jj dv";
       "jjcv" = "jj-commit-up";
       "oc" = "opencode";
+
+      # Named directories (see dirHashes)
+      "projects" = "cd ~projects";
+      "dot" = "cd ~dot";
+    };
+
+    dirHashes = {
+      projects = "$HOME/projects";
+      dot = "$HOME/.dotfiles";
     };
 
     history = {

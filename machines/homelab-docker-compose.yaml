@@ -1,7 +1,7 @@
 services:
-  # qBittorrent - Torrent client (routes through Gluetun)
+  # qBittorrent - Torrent client
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
+    image: lscr.io/linuxserver/qbittorrent:5.3.0_v2.1.2-ls487@sha256:3d4c4545d51a690a0df15a2ff99038823a88a9822df8e794526447b9afbd7384
     container_name: qbittorrent
     environment:
       - PUID=1000
@@ -10,18 +10,14 @@ services:
     volumes:
       - /home/johnmaguire/media/config/qbittorrent:/config
       - /home/johnmaguire/hdd/media:/mystuff
-    # Use Gluetun's network stack
     network_mode: host
-    # network_mode: "service:gluetun"
-    # depends_on:
-    # - gluetun
     restart: unless-stopped
     deploy:
       resources:
         limits:
           memory: 15G # limit runaway ram usage
   unpackerr:
-    image: golift/unpackerr
+    image: golift/unpackerr:v1.0.1@sha256:fc8b69571033f197d4db5cf22a573acb3bb891c9f8033431b9a1fcf679ca3e9c
     container_name: unpackerr
     volumes:
       - /home/johnmaguire/media/config/unpackerr:/config
@@ -40,7 +36,7 @@ services:
 
   # Prowlarr - Indexer manager (direct network access)
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
+    image: lscr.io/linuxserver/prowlarr:3.0.2.5780-ls169@sha256:45117ba8439e2337a92ffe38a451a4dafc0be771754d05d88cdf102419d09646
     container_name: prowlarr
     environment:
       - PUID=1000
@@ -57,7 +53,7 @@ services:
 
   # Radarr - Movie management (direct network access)
   radarr:
-    image: lscr.io/linuxserver/radarr:latest
+    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls328@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7
     container_name: radarr
     environment:
       - PUID=1000
@@ -77,7 +73,7 @@ services:
 
   # Sonarr - TV show management (direct network access)
   sonarr:
-    image: lscr.io/linuxserver/sonarr:latest
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls5@sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c
     container_name: sonarr
     environment:
       - PUID=1000
@@ -97,7 +93,7 @@ services:
 
   # Jellyfin - Media server (direct network access)
   jellyfin:
-    image: lscr.io/linuxserver/jellyfin:latest
+    image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls60@sha256:b10044530553b2506f06279bf0b5223f9534f434f87a277da4b8fa8ac386cb58
     container_name: jellyfin
     environment:
       - PUID=1000
@@ -122,13 +118,15 @@ services:
               capabilities: [gpu]
 
   dozzle:
-    image: amir20/dozzle:latest
+    image: amir20/dozzle:v11.5.0@sha256:74600d62dd73a72a5d36fbd0c98af649203df921d74310b7ed383ef63392358e
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    # No login and it mounts the Docker socket, so loopback only. Reach it with
+    # `ssh -L 9091:localhost:9091 <homelab>`, then http://localhost:9091.
     ports:
-      - 9091:8080
+      - 127.0.0.1:9091:8080
   calibre-web-automated:
-    image: ghcr.io/calibrain/shelfmark:latest
+    image: ghcr.io/crocodilestick/calibre-web-automated:v4.0.8@sha256:5e00373854247750cc3e4479b492ae09293ff5e06ed10177f226634d97888679
     container_name: calibre-web-automated
     environment:
       # Only change these if you know what you're doing
@@ -162,7 +160,7 @@ services:
     #   - NET_BIND_SERVICE
     restart: unless-stopped
   shelfmark:
-    image: ghcr.io/calibrain/calibre-web-automated-book-downloader:latest
+    image: ghcr.io/calibrain/shelfmark:v1.7.0@sha256:6544e02595271b0267b9acda58fa7f3db6f14942bece51b7aadfe4000cf34f1c
     container_name: shelfmark
     environment:
       TZ: America/New_York
@@ -172,7 +170,8 @@ services:
       - 8084:8084
     restart: unless-stopped
     volumes:
-      - /home/johnmaguire/hdd/media/downloads/books:/cwa-book-ingest # Book destination directory
+      # Shelfmark saves finished books to /books; this host dir is CWA's ingest dir, so CWA imports them
+      - /home/johnmaguire/hdd/media/downloads/books:/books
       - /home/johnmaguire/media/config/shelfmark:/config # App configuration
       # Download client mount - path must match your torrent/usenet client's volume exactly
       # - /path/to/downloads:/path/to/downloads
