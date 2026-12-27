@@ -121,11 +121,6 @@
         },
         "disabled": false
       },
-      "engram": {
-        "command": ["engram", "mcp", "--tools=agent"],
-        "type": "local",
-        "disabled": false
-      },
       "chiasmus": {
         "type": "local",
         "command": ["npx", "-y", "chiasmus"],

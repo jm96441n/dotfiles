@@ -7,14 +7,6 @@
         "CONTEXT7_API_KEY": "${CONTEXT7_KEY:-}"
       }
     },
-    "engram": {
-      "type": "stdio",
-      "command": "engram",
-      "args": [
-        "mcp",
-        "--tools=agent"
-      ]
-    },
     "chiasmus": {
       "type": "stdio",
       "command": "npx",
