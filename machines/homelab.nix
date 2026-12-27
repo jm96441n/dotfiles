@@ -26,12 +26,14 @@ in
   services.avahi = {
     enable = true;
     nssmdns4 = true;
-    # LAN only; otherwise homelab.local can resolve to a Docker bridge address.
-    allowInterfaces = [ "eno1" ];
-    publish = {
-      enable = true;
-      addresses = true;
-      workstation = true;
+    settings = {
+      # LAN only; otherwise homelab.local can resolve to a Docker bridge address.
+      server.allow-interfaces = [ "eno1" ];
+      publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+        publish-workstation = true;
+      };
     };
   };
 
@@ -43,6 +45,8 @@ in
   # ZFS: import the existing pool; its datasets keep their own mountpoints.
   boot.supportedFilesystems = [ "zfs" ];
   boot.zfs.extraPools = [ "mediapool" ];
+  # Root is ext4, so there is no root pool to force-import.
+  boot.zfs.forceImportRoot = false;
   services.zfs.autoScrub.enable = true;
   services.zfs.zed.settings.ZED_NOTIFY_VERBOSE = true;
 
