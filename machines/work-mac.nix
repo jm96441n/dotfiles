@@ -26,6 +26,7 @@
       "deezer"
       "ghostty"
       "keymapp"
+      "macshot"
       "omniwm"
       "rex-app"
       "raycast"
