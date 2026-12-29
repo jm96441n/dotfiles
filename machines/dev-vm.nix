@@ -19,6 +19,7 @@
   home-manager.users.johnmaguire = {
     programs.rex.enable = true;
     programs.rex.config = ../.config/rex/init.lua;
+    programs.atuin.daemon.enable = true;
   };
 
   # FIDO2: library, pkg-config, and device access

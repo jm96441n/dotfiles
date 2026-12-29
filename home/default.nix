@@ -47,11 +47,13 @@
   home.packages = with pkgs; [
     acli
     autojump
+    atuin
     ast-grep
     bat
     beads
     bitwarden-cli
     claude-code
+    codex
     curl
     delta # for git pager
     direnv
@@ -84,7 +86,9 @@
     opencode
     powertop
     # TODO: drop override once nixos-unstable includes NixOS/nixpkgs#607165 (cc8568b)
-    (ranger.overridePythonAttrs (_: { dontCheckPythonMetadata = true; }))
+    (ranger.overridePythonAttrs (_: {
+      dontCheckPythonMetadata = true;
+    }))
     ripgrep
     sops
     ssh-to-age
@@ -104,6 +108,7 @@
 
   imports = [
     ./programs/claude.nix
+    ./programs/codex.nix
     ./programs/git.nix
     ./programs/languages.nix
     ./programs/ssh-agent.nix

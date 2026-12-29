@@ -19,7 +19,9 @@
       },
       "models": {
         "anthropic.claude-opus-5-5": {
-          "compatibility": { "supportsThinkingBlockBinding": false }
+          "compatibility": {
+            "supportsThinkingBlockBinding": false
+          }
         }
       }
     }
@@ -105,10 +107,15 @@
       "template": "{file:./prompts/bdexecissue.md}"
     }
   },
-  "instructions": ["~/.config/opencode/instructions/caveman.md"],
+  "instructions": [
+    "~/.config/opencode/instructions/caveman.md"
+  ],
   "lsp": {
     "gopls": {
-      "command": ["gopls", "-remote=auto"]
+      "command": [
+        "gopls",
+        "-remote=auto"
+      ]
     }
   },
   "mcp": {
@@ -123,7 +130,11 @@
       },
       "chiasmus": {
         "type": "local",
-        "command": ["npx", "-y", "chiasmus"],
+        "command": [
+          "npx",
+          "-y",
+          "chiasmus"
+        ],
         "environment": {
           "CHIASMUS_LOCAL_EMBED": "1",
           "CHIASMUS_LOCAL_EMBED_MODEL": "hf:Qwen/Qwen3-Embedding-0.6B-GGUF",
@@ -131,7 +142,18 @@
         },
         "disabled": false
       }
+    },
+    "atuin": {
+      "type": "local",
+      "command": [
+        "/etc/profiles/per-user/johnmaguire/bin/atuin",
+        "mcp"
+      ],
+      "enabled": true
     }
   },
-  "plugins": ["opencode-beads", "@dietrichgebert/ponytail"]
+  "plugins": [
+    "opencode-beads",
+    "@dietrichgebert/ponytail"
+  ]
 }

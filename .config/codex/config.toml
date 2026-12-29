@@ -1,0 +1,46 @@
+model = "openai.gpt-6.2-sol"
+model_reasoning_effort = "medium"
+[tui]
+screen_reader_detection_done = true
+
+[projects."/home/johnmaguire/.dotfiles"]
+trust_level = "trusted"
+
+[projects."/home/johnmaguire/teleport/core"]
+trust_level = "trusted"
+
+[hooks.state]
+
+[hooks.state."/home/johnmaguire/.dotfiles/.codex/hooks.json:pre_compact:0:0"]
+trusted_hash = "sha256:1f647821c1b2d16b397ca09bb1c76c71f74b04e8e13abf4abcd044a1ae82e0f7"
+
+[hooks.state."/home/johnmaguire/.dotfiles/.codex/hooks.json:post_compact:0:0"]
+trusted_hash = "sha256:53280fbd74d122ef0607f320dacf407b21cba0e448f2cf5982c6d5b1074933c8"
+
+[hooks.state."/home/johnmaguire/.dotfiles/.codex/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:392a61a090ba7d6aab6ab0fb0f82f3df3d6a380ee81f60f00af3bd42025d51a9"
+
+[hooks.state."/home/johnmaguire/.dotfiles/.codex/hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:61bc468420addc4d83d288a4311e1409cc89cbbd9f44fec2e1039512d20fab86"
+
+[hooks.state."/home/johnmaguire/.codex/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:8d40b7e36f39d71f96c35538c0ff9b50709b7c67e550e3866621ff25e2cb1b1b"
+
+[hooks.state."/home/johnmaguire/.codex/hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:81ea4503b8be61f0eafa3da0080a64145c30933537f05e1c68e1e2fbcac11ffe"
+
+[agents]
+max_depth = 2
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+env_http_headers = { CONTEXT7_API_KEY = "CONTEXT7_KEY" }
+
+[mcp_servers.chiasmus]
+command = "npx"
+args = ["-y", "chiasmus"]
+env = { CHIASMUS_LOCAL_EMBED = "1", CHIASMUS_LOCAL_EMBED_MODEL = "hf:Qwen/Qwen3-Embedding-0.6B-GGUF", CHIASMUS_LOCAL_EMBED_DIM = "1024" }
+
+[mcp_servers.atuin]
+command = "atuin"
+args = ["mcp"]

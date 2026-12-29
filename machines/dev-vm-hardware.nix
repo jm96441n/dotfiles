@@ -11,7 +11,16 @@
       device = "nodev";
       efiSupport = true;
       efiInstallAsRemovable = true;
+      configurationLimit = 2;
     };
+
+    efi.efiSysMountPoint = "/boot/efi";
+
+  };
+
+  fileSystems."/boot/efi" = {
+    device = "/dev/vda1";
+    fsType = "vfat";
   };
 
   fileSystems."/" = {
@@ -23,10 +32,5 @@
       "nodiratime"
       "discard"
     ];
-  };
-
-  fileSystems."/boot" = {
-    device = "/dev/vda1";
-    fsType = "vfat";
   };
 }
