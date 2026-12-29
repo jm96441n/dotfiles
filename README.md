@@ -172,6 +172,15 @@ The Mac home is mounted read-only at `/mnt/host`; projects and tools live in
 the VM's separate `/home/johnmaguire`.
 Lima supplies SSH keys, and the template's UID/home match the NixOS user.
 
+After a rebuild, new Codex sessions on `dev-vm` show a daily OpenAI token meter
+in the footer. It tracks logged `openai.*` model calls on this VM against 35M
+input and 5M output tokens, resetting at midnight UTC. Input includes cache
+hits and cache writes. This is a local estimate, not a
+server-side usage counter or enforcement mechanism.
+Claude Code gets the same meter, with the same budgets, as a status line set in
+`/etc/claude-code/managed-settings.json`. It counts unique assistant messages in
+`~/.claude/projects` on this VM.
+
 The existing `teleport.test` entry and static route are unchanged; cross-VM
 networking still needs updating for Lima.
 

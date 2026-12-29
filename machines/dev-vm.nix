@@ -6,6 +6,33 @@
 
   networking.hostName = "dev";
 
+  # Layer the local Bedrock endpoint and usage meter under the shared user config.
+  environment.etc."codex/config.toml".source = (pkgs.formats.toml { }).generate "codex-dev-vm.toml" {
+    model_provider = "amazon-bedrock";
+    model_providers.amazon-bedrock = {
+      base_url = "http://127.0.0.1:18443";
+      auth.command = "cat";
+    };
+
+    tui.status_line_provider = {
+      server = "daily-usage";
+      tool = "statusline";
+    };
+    mcp_servers.daily-usage = {
+      command = "${pkgs.python3}/bin/python3";
+      args = [ "${../.config/codex/daily_usage.py}" ];
+      env_vars = [ "CODEX_HOME" ];
+    };
+  };
+
+  # Managed settings are read only on this VM, so the shared user settings stay meter-free.
+  environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
+    statusLine = {
+      type = "command";
+      command = "${pkgs.python3}/bin/python3 ${../.config/claude/daily_usage.py}";
+    };
+  };
+
   services.lima.enable = true;
   users.mutableUsers = true;
   # Match the user created by Lima before the first rebuild.

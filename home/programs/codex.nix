@@ -8,14 +8,11 @@ in
 {
   home.file = {
     ".codex/config.toml" = link "config.toml";
+    # Link the directory, not each file: Codex refuses to read role files that are symlinks.
+    ".codex/agents" = link "agents";
   }
   # Codex discovers symlinked skill directories in ~/.agents/skills.
   // lib.mapAttrs' (name: _: lib.nameValuePair ".agents/skills/${name}" (link "skills/${name}")) (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../.config/codex/skills)
-  )
-  // lib.mapAttrs' (name: _: lib.nameValuePair ".codex/agents/${name}" (link "agents/${name}")) (
-    lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".toml" name) (
-      builtins.readDir ../../.config/codex/agents
-    )
   );
 }

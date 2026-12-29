@@ -3,6 +3,16 @@ model_reasoning_effort = "medium"
 [tui]
 screen_reader_detection_done = true
 
+[tui.presets.1]
+label = "Code review"
+input = """
+Use the custom `review` agent to review the changes in this repository. I explicitly authorize it to spawn all applicable `review-*` specialists.
+
+Honor any base and target refs I specified for this review in the current conversation. Otherwise, review the current jj working copy or Git HEAD against the fork point with the project's trunk. For jj, use `trunk()` to find the trunk. For Git, use the default branch. Ask if the scope cannot be resolved and state the resolved scope before delegating.
+
+Pass the resolved scope to `review`. Have it wait for and collect every applicable specialist's report, closing finished specialist threads and launching the remaining reviewers in batches when slots are limited. Have it name any applicable specialist it could not run and explain why. Return the orchestrator's consolidated report.
+"""
+
 [projects."/home/johnmaguire/.dotfiles"]
 trust_level = "trusted"
 
@@ -29,6 +39,9 @@ trusted_hash = "sha256:8d40b7e36f39d71f96c35538c0ff9b50709b7c67e550e3866621ff25e
 [hooks.state."/home/johnmaguire/.codex/hooks.json:user_prompt_submit:0:0"]
 trusted_hash = "sha256:81ea4503b8be61f0eafa3da0080a64145c30933537f05e1c68e1e2fbcac11ffe"
 
+[hooks.state."/home/johnmaguire/.codex/config.toml:pre_tool_use:0:0"]
+trusted_hash = "sha256:258d1afa43ae9f1719838a2d0ddd70741560a133412d3bd2ff57f1d9af946c63"
+
 [agents]
 max_depth = 2
 
@@ -41,6 +54,43 @@ command = "npx"
 args = ["-y", "chiasmus"]
 env = { CHIASMUS_LOCAL_EMBED = "1", CHIASMUS_LOCAL_EMBED_MODEL = "hf:Qwen/Qwen3-Embedding-0.6B-GGUF", CHIASMUS_LOCAL_EMBED_DIM = "1024" }
 
+# Read-only analysis tools run without prompting (reviewers can't answer prompts).
+# chiasmus_craft (writes templates) and chiasmus_solve (calls an external LLM) keep the default prompt.
+[mcp_servers.chiasmus.tools.chiasmus_graph]
+approval_mode = "approve"
+
+[mcp_servers.chiasmus.tools.chiasmus_map]
+approval_mode = "approve"
+
+[mcp_servers.chiasmus.tools.chiasmus_search]
+approval_mode = "approve"
+
+[mcp_servers.chiasmus.tools.chiasmus_review]
+approval_mode = "approve"
+
+[mcp_servers.chiasmus.tools.chiasmus_verify]
+approval_mode = "approve"
+
+[mcp_servers.chiasmus.tools.chiasmus_lint]
+approval_mode = "approve"
+
+[mcp_servers.chiasmus.tools.chiasmus_formalize]
+approval_mode = "approve"
+
+[mcp_servers.chiasmus.tools.chiasmus_skills]
+approval_mode = "approve"
+
 [mcp_servers.atuin]
 command = "atuin"
 args = ["mcp"]
+
+# Read-only enforcement for review-* subagents (role files can't set sandbox_mode or hooks).
+# The script only acts when the hook input's agent_type matches ^review-; other sessions are untouched.
+[[hooks.PreToolUse]]
+matcher = "^(Bash|apply_patch|mcp__chiasmus__.*)$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "python3 /home/johnmaguire/.dotfiles/.config/claude/hooks/readonly_bash.py --codex"
+timeout = 10
+statusMessage = "Checking reviewer read-only policy"
