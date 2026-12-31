@@ -18,6 +18,7 @@
     brews = [
       "colima"
       "docker"
+      "gh"
       "lima"
       "mkcert"
       "socket_vmnet"
